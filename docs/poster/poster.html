@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language models remember more authors than they say</title>
+<!-- Poster, 48 x 36 in. Build: python tools/poster/build_poster.py (charts: tools/poster/poster_figures.py).
+     Every number is from RESULTS.md section 10 and the analysis files named in poster_figures.py. -->
+<style>
+@page { size: 48in 36in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 48in; height: 36in; overflow: hidden; }
+body {
+  font-family: "Segoe UI", Arial, sans-serif; color: #191919; background: #eef1f5;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.poster { width: 48in; height: 36in; overflow: hidden; padding: 0.6in 0.75in 0.6in; display: flex; flex-direction: column; gap: 0.38in; }
+
+/* header */
+header {
+  background: #13294b; color: #ffffff; border-radius: 0.28in; padding: 0.42in 0.7in;
+  display: grid; grid-template-columns: 1fr 11.6in; gap: 0.6in; align-items: center; flex: none;
+}
+h1 { font-size: 84pt; line-height: 1.04; margin: 0; font-weight: 700; letter-spacing: -0.8pt; white-space: nowrap; }
+.subtitle { font-size: 36pt; line-height: 1.2; color: #d3dded; margin: 0.14in 0 0.2in; }
+.byline { font-size: 26pt; color: #ffffff; }
+.byline .sep { color: #8fa5c7; padding: 0 0.12in; }
+.hero { background: #ffffff; color: #191919; border-radius: 0.22in; padding: 0.28in 0.42in 0.3in; }
+.hero .k { font-size: 21pt; color: #4a5568; font-weight: 700; text-transform: uppercase; letter-spacing: 1pt; }
+.hero .nums { display: flex; align-items: baseline; gap: 0.26in; margin: 0.02in 0 0.02in; }
+.hero .from { font-size: 76pt; font-weight: 700; color: #8a8a8a; line-height: 1.05; }
+.hero .arrow { font-size: 56pt; color: #8a8a8a; }
+.hero .to { font-size: 108pt; font-weight: 700; color: #d9541a; line-height: 1.05; }
+.hero .cap { font-size: 22pt; line-height: 1.25; color: #333333; }
+
+/* columns and cards */
+.cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 10.6in 11.9in 11.65in 10.6in; gap: 0.5in; }
+.col { display: flex; flex-direction: column; gap: 0.32in; min-height: 0; }
+.card { background: #ffffff; border-radius: 0.2in; padding: 0.3in 0.42in 0.32in; border: 1.5pt solid #dfe4ec; }
+.card.grow { flex: 1; }
+h2 { font-size: 38pt; line-height: 1.12; margin: 0 0 0.16in; color: #13294b; font-weight: 700; display: flex; gap: 0.2in; align-items: flex-start; }
+.num { flex: none; width: 0.62in; height: 0.62in; margin-top: 0.02in; border-radius: 50%; background: #13294b; color: #fff;
+       font-size: 28pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+p { font-size: 24pt; line-height: 1.3; margin: 0 0 0.14in; }
+.lead { font-size: 29pt; line-height: 1.27; }
+.caption { font-size: 21pt; line-height: 1.28; color: #555555; margin: -0.04in 0 0.1in; }
+.small { font-size: 21.5pt; line-height: 1.3; color: #555555; margin: 0; }
+ul, ol { margin: 0 0 0.08in; padding-left: 0.46in; }
+li { font-size: 26pt; line-height: 1.3; margin-bottom: 0.08in; }
+b, strong { font-weight: 700; }
+img.chart { display: block; width: 100%; height: auto; }
+.label { font-size: 21pt; font-weight: 700; color: #13294b; text-transform: uppercase; letter-spacing: 1pt; margin: 0.1in 0 0.06in; }
+
+/* problem */
+.chat { background: #f4f6f9; border-radius: 0.16in; padding: 0.22in 0.26in; margin: 0.04in 0 0.2in; }
+.bubble { font-size: 25pt; line-height: 1.28; border-radius: 0.16in; padding: 0.13in 0.22in; margin-bottom: 0.12in; }
+.bubble .who { display: block; font-size: 19pt; font-weight: 700; color: #555555; text-transform: uppercase; letter-spacing: 1pt; margin-bottom: 0.02in; }
+.bubble.q { background: #ffffff; border: 1.5pt solid #d6dce6; margin-right: 0.7in; }
+.bubble.a { background: #e8eef8; margin-left: 0.7in; }
+.truth { font-size: 23pt; color: #333333; padding-left: 0.05in; }
+.bad { color: #c62f2f; font-weight: 700; }
+svg.x { width: 0.62em; height: 0.62em; vertical-align: -0.02em; }
+.good { color: #0b7a3b; font-weight: 700; }
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.18in; margin-bottom: 0.18in; }
+.stat { background: #f4f6f9; border-radius: 0.14in; padding: 0.16in 0.18in 0.18in; }
+.stat .v { font-size: 54pt; font-weight: 700; color: #13294b; line-height: 1.05; }
+.stat .l { font-size: 22pt; line-height: 1.25; color: #333333; margin-top: 0.05in; }
+.ask { font-size: 28pt; line-height: 1.27; font-weight: 700; color: #13294b; margin: 0; }
+
+/* setup */
+.setup { display: grid; grid-template-columns: 1.85in 1fr; gap: 0.1in 0.22in; margin: 0; }
+.setup dt { font-size: 21pt; font-weight: 700; color: #13294b; text-transform: uppercase; letter-spacing: 0.5pt; padding-top: 0.05in; }
+.setup dd { margin: 0; font-size: 25pt; line-height: 1.28; }
+.setup .eg { display: block; margin-top: 0.08in; padding: 0.08in 0.16in; background: #f4f6f9; border-radius: 0.1in; font-size: 22pt; color: #333333; }
+
+/* approach diagram */
+.input { font-size: 22pt; text-align: center; background: #13294b; color: #fff; border-radius: 0.12in; padding: 0.1in; margin-bottom: 0.16in; }
+.lane { display: grid; grid-template-columns: 0.66in 1fr; gap: 0.2in; align-items: start; margin-bottom: 0.15in; }
+.tag { width: 0.66in; height: 0.66in; border-radius: 0.13in; color: #fff; font-size: 30pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.lane-title { font-size: 25pt; font-weight: 700; line-height: 1.15; margin-bottom: 0.06in; }
+.lane-title span { font-weight: 400; color: #555555; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.07in 0.1in; font-size: 20.5pt; line-height: 1.22; }
+.box { border-radius: 0.1in; padding: 0.06in 0.14in; }
+.arr { color: #777777; font-size: 22pt; }
+.t-gray { background: #8a8a8a; } .b-gray { background: #efefef; }
+.t-blue { background: #257de0; } .b-blue { background: #e3effc; }
+.t-orange { background: #f47230; } .b-orange { background: #fdeadf; }
+.t-aqua { background: #00a383; } .b-aqua { background: #dcf5ee; }
+pre.code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 19.5pt; line-height: 1.3; background: #fdf3ec; border-radius: 0.12in;
+           padding: 0.13in 0.2in; margin: 0.02in 0 0.06in; white-space: pre; }
+pre.code mark { background: #f9c9ad; color: #191919; border-radius: 0.05in; padding: 0 0.04in; }
+pre.code .dim { color: #8a8a8a; }
+.note { font-size: 19pt; line-height: 1.26; color: #555555; }
+.controls { font-size: 19.5pt; line-height: 1.28; background: #f4f6f9; border-radius: 0.12in; padding: 0.13in 0.2in; }
+
+/* callouts */
+.callouts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.16in; margin-top: 0.1in; }
+.co { background: #f4f6f9; border-radius: 0.14in; padding: 0.14in 0.18in; }
+.co .v { font-size: 34pt; font-weight: 700; line-height: 1.05; color: #13294b; }
+.co .v.orange { color: #d9541a; }
+.co .l { font-size: 19pt; line-height: 1.24; color: #333333; margin-top: 0.05in; }
+
+/* examples */
+.example { background: #f4f6f9; border-radius: 0.14in; padding: 0.16in 0.22in; margin: 0.08in 0 0.12in; }
+.ex-title { font-size: 21.5pt; font-weight: 700; line-height: 1.24; }
+.ex-truth { font-size: 20.5pt; color: #444444; margin: 0.03in 0 0.08in; }
+table.ex { border-collapse: collapse; width: 100%; }
+table.ex td { font-size: 21pt; line-height: 1.24; padding: 0.06in 0.08in; vertical-align: top; border-top: 1.2pt solid #dde2ea; }
+table.ex td.who { width: 3.0in; color: #555555; }
+table.ex td.mark { width: 0.85in; text-align: right; white-space: nowrap; }
+table.ex tr.win td { background: #fdeadf; }
+.mini { font-size: 21pt; line-height: 1.28; background: #f4f6f9; border-radius: 0.14in; padding: 0.14in 0.2in; margin: 0.08in 0 0.12in; }
+.mini div + div { border-top: 1.2pt solid #dde2ea; margin-top: 0.08in; padding-top: 0.08in; }
+.mini .verdict { font-weight: 700; color: #13294b; }
+
+/* table */
+table.models { border-collapse: collapse; width: 100%; margin: 0 0 0.1in; }
+table.models th { font-size: 20.5pt; line-height: 1.2; color: #555555; font-weight: 700; text-align: right; padding: 0.06in 0.1in; border-bottom: 1.5pt solid #c2c2c2; vertical-align: bottom; }
+table.models th:first-child, table.models td:first-child { text-align: left; }
+table.models td { font-size: 24pt; padding: 0.07in 0.1in; text-align: right; border-bottom: 1.2pt solid #e7e7e7; font-variant-numeric: tabular-nums; }
+table.models td.muted { color: #777777; font-size: 19pt; }
+
+/* takeaways, limitations, references */
+.take { background: #13294b; color: #ffffff; border: none; }
+.take h2 { color: #ffffff; }
+.take ol { list-style: none; padding: 0; margin: 0; counter-reset: t; }
+.take li { counter-increment: t; position: relative; padding-left: 0.8in; font-size: 26pt; line-height: 1.28; margin-bottom: 0.16in; }
+.take li:last-child { margin-bottom: 0; }
+.take li::before { content: counter(t); position: absolute; left: 0; top: 0.02in; width: 0.56in; height: 0.56in; border-radius: 50%;
+                   background: #f47230; color: #ffffff; font-weight: 700; font-size: 26pt; display: flex; align-items: center; justify-content: center; }
+.take li b { color: #ffd2b8; }
+.tight li { font-size: 24pt; line-height: 1.28; margin-bottom: 0.06in; }
+.refs { font-size: 19pt; line-height: 1.28; color: #555555; margin: 0.1in 0 0; padding-left: 0.4in; }
+.refs li { font-size: 19pt; line-height: 1.28; margin: 0; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div>
+    <h1>Language models remember more authors than they say</h1>
+    <div class="subtitle">How a question is asked decides how much of an LLM's memory of who wrote a paper comes out</div>
+    <div class="byline">Minyan Xu<span class="sep">·</span>CS 7980 Research Capstone: Enhancing Memory of LLMs<span class="sep">·</span>Northeastern University<span class="sep">·</span>December 2026</div>
+  </div>
+  <div class="hero">
+    <div class="k">Recall of true authors, Gemma 4 31B</div>
+    <div class="nums"><span class="from">1.6%</span><span class="arrow">→</span><span class="to">10.4%</span></div>
+    <div class="cap">its chat answer → <b>one BibTeX answer</b> from its base version (6,374 test papers)</div>
+  </div>
+</header>
+
+<div class="cols">
+
+<!-- column 1: problem, objectives, setup -->
+<div class="col">
+  <section class="card">
+    <h2><span class="num">1</span>The problem</h2>
+    <p class="lead">Ask a language model who wrote a paper, and it mostly invents names.</p>
+    <div class="chat">
+      <div class="bubble q"><span class="who">Question</span>Who are the authors of the paper titled ‘Bidirectional recurrent neural networks’ which was published in 1997?</div>
+      <div class="bubble a"><span class="who">Qwen3-32B</span>Shun-ichi Amari; Shunji Kurita <span class="bad"><svg class="x" viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M2 2L8 8M8 2L2 8" stroke="#c62f2f" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></span></div>
+      <div class="truth">True authors: <b>M. Schuster, K. Paliwal</b> · cited 4,097+ times</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">3.1%</div><div class="l">recall of Qwen3-32B's chat answers</div></div>
+      <div class="stat"><div class="v">69.5%</div><div class="l">of papers: it picks the true author list in a 4-way multiple choice</div></div>
+      <div class="stat"><div class="v">88%</div><div class="l">of those: its chat answer still names no true author</div></div>
+    </div>
+    <p class="ask">Is the memory there, just not coming out? How do we get it out?</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>Objectives and contributions</h2>
+    <ol>
+      <li>Measure how much author memory a chat answer leaves out.</li>
+      <li>Compare ways to get it out: sampling and selecting, other question forms, the model's internals.</li>
+      <li>Test what "knowing" a paper means, and whether results generalize.</li>
+    </ol>
+    <div class="label">Contributions</div>
+    <ul>
+      <li><b>Asking beats selecting:</b> one BibTeX answer beats every 50-sample method; 10.4% on Gemma 4's base version.</li>
+      <li><b>Knowing is not remembering:</b> with a fake title, multiple choice barely changes; named true authors fall by more than half.</li>
+      <li><b>Selection is not the bottleneck:</b> votes, decomposition and a probe help only a little.</li>
+      <li><b>General:</b> 3 models from 2 families.</li>
+    </ul>
+  </section>
+
+  <section class="card grow">
+    <h2><span class="num">3</span>Data, models, metrics</h2>
+    <dl class="setup">
+      <dt>Data</dt><dd>9,108 papers with known authors (Zhong et al., EMNLP 2026), 8 fields × 13 citation bins; rules tuned on 30%, results on <b>6,374 test papers</b>.</dd>
+      <dt>Models</dt><dd>Qwen3-32B (main), Qwen3.8-27B, Gemma 4 31B (chat and base versions); greedy decoding, ≤ 96 new tokens, vLLM, 16-bit weights.</dd>
+      <dt>Recall</dt><dd>The team's measure, 1 − HR2 = <b>true ÷ (true + invented + missed)</b> names; 0 when no true author is named. Also names per 100 papers.<span class="eg">e.g. true authors Schuster, Paliwal; answer “Schuster, Amari”: 1 true, 1 invented, 1 missed → 1 ÷ 3 = 33%</span></dd>
+      <dt>Baselines</dt><dd>Chat answer (A); self-consistency: most frequent of 50 samples (Wang et al., 2023).</dd>
+      <dt>Known</dt><dd>Picks the true author list in ≥ 3 of the 4 option orders of a 4-way multiple choice.</dd>
+      <dt>Stats</dt><dd>Ranking AUC within a paper (0.5 = chance); paired bootstrap, 95% intervals.</dd>
+    </dl>
+  </section>
+</div>
+
+<!-- column 2: approach and the main result -->
+<div class="col">
+  <section class="card">
+    <h2><span class="num">4</span>Four ways to get the memory out</h2>
+    <div class="input">Input: a paper's <b>title</b> and <b>year</b> &nbsp;→&nbsp; output: its author list</div>
+    <div class="lane"><div class="tag t-gray">A</div><div>
+      <div class="lane-title">Ask in chat <span>(the baseline)</span></div>
+      <div class="flow"><span class="box b-gray">“Who are the authors of the paper titled ‘…’?”</span><span class="arr">→</span><span class="box b-gray">one answer</span></div>
+    </div></div>
+    <div class="lane"><div class="tag t-blue">B</div><div>
+      <div class="lane-title">Generate, then select</div>
+      <div class="flow"><span class="box b-blue">50 sampled answers</span><span class="arr">→</span><span class="box b-blue">candidate names</span><span class="arr">→</span><span class="box b-blue">score: count · reverse check · <b>linear probe</b></span><span class="arr">→</span><span class="box b-blue">keep credible names</span></div>
+    </div></div>
+    <div class="lane"><div class="tag t-orange">C</div><div>
+      <div class="lane-title">Ask as raw text <span>(as in a bibliography file)</span></div>
+<pre class="code">@article{paper,
+  title = {Bidirectional recurrent neural networks},
+  year = {1997},
+  author = {<mark>Schuster, Mike and Paliwal, Kuldip K.</mark><span class="dim">}</span></pre>
+      <div class="note">After three complete example entries; the model writes the highlighted part. Also tried: a publication list, BibTeX without examples, BibTeX asked inside the chat.</div>
+    </div></div>
+    <div class="lane"><div class="tag t-aqua">D</div><div>
+      <div class="lane-title">Combine signals</div>
+      <div class="flow"><span class="box b-aqua">votes across 5 question forms</span><span class="box b-aqua">first author first, then continue</span><span class="box b-aqua">add names 3+ forms agree on</span></div>
+    </div></div>
+    <div class="controls"><b>Controls:</b> fake same-topic titles · another paper's title for the probe · 3 other example sets · Gemma 4 base vs chat version · 4- and 8-bit weights · newer models</div>
+  </section>
+
+  <section class="card grow">
+    <h2><span class="num">5</span>One BibTeX answer beats every generate-then-select method</h2>
+    <p class="caption">Recall on 6,374 test papers, Qwen3-32B; colors as in the four ways above</p>
+    <img class="chart" src="figs/hero_qwen.svg" alt="Recall of every method tried on Qwen3-32B">
+    <div class="callouts">
+      <div class="co"><div class="v orange">+0.6 points</div><div class="l">BibTeX over the best rule without the probe (5.6% vs 5.0%; 95% CI [+0.2, +1.0]), from one answer instead of 50</div></div>
+      <div class="co"><div class="v">−78%</div><div class="l">invented names with selection (516 → 113 per 100 papers): its real strength</div></div>
+      <div class="co"><div class="v">6.6%</div><div class="l">best combination, twice the chat answer; the probe adds only +0.1 on top</div></div>
+    </div>
+    <p class="caption" style="margin-top:0.24in"><b style="color:#13294b">Gains are on well-cited papers</b> (Qwen3-32B, by citation count)</p>
+    <img class="chart" src="figs/bands.svg" alt="Recall by citation band for four methods">
+  </section>
+</div>
+
+<!-- column 3: Gemma 4, fake titles, newer models -->
+<div class="col">
+  <section class="card">
+    <h2><span class="num">6</span>The BibTeX form unlocks Gemma 4's memory</h2>
+    <p class="caption">Recall on 6,374 test papers, Gemma 4 31B; the line marks Qwen3-32B's best single answer</p>
+    <img class="chart" src="figs/gemma.svg" alt="Recall of Gemma 4 by version and question form">
+    <div class="example">
+      <div class="ex-title">“Relationship of subjective and objective social status with psychological and physiological functioning” (2000)</div>
+      <div class="ex-truth">True: N. Adler, E. Epel, G. Castellazzo, J. Ickovics · cited 2,049–4,096 times</div>
+      <table class="ex">
+        <tr><td class="who">Chat version, chat</td><td>Stella Frost; Kirsten S. Moore; Brenda L. Moore; S. M. Moore; S. M. Moore; …</td><td class="mark bad"><svg class="x" viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M2 2L8 8M8 2L2 8" stroke="#c62f2f" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></td></tr>
+        <tr><td class="who">Chat version, BibTeX in chat</td><td>Author, Name</td><td class="mark bad"><svg class="x" viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M2 2L8 8M8 2L2 8" stroke="#c62f2f" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></td></tr>
+        <tr><td class="who">Base version, list</td><td>Sheldon Cohen, Gregory E. Miller, Michael R. Kamarck, Ronald Glaser</td><td class="mark bad"><svg class="x" viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M2 2L8 8M8 2L2 8" stroke="#c62f2f" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></td></tr>
+        <tr class="win"><td class="who"><b>Base version, BibTeX</b></td><td><b>Adler, Nancy E and Epel, Elissa S and Castellazzo, Gail and Ickovics, Jeannette R</b></td><td class="mark good">4 of 4</td></tr>
+        <tr><td class="who">Same, fake title</td><td>ten other people (Kiefe, Williams, Alley, …)</td><td class="mark bad"><svg class="x" viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M2 2L8 8M8 2L2 8" stroke="#c62f2f" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></td></tr>
+      </table>
+    </div>
+    <p class="small" style="font-size:22pt;color:#333333">The same base model scores 4.3% with a publication list, like Qwen3-32B (4.2%). So most of the 8.8 points come from the BibTeX form: <b>+6.1 [+5.5, +6.7]</b> over the list on the same model.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>Multiple-choice "knowing" is mostly knowing the field</h2>
+    <p class="caption">Each paper also got a fake title on the same topic; no such paper exists (none of 292 checked is on Semantic Scholar). Qwen3-32B, 8-bit weights:</p>
+    <img class="chart" src="figs/fake_titles.svg" alt="Share kept with a fake title">
+    <div class="mini">
+      <div>“General theory of natural equivalences” (1945): Eilenberg and MacLane, for the real <i>and</i> the fake title. <span class="verdict">Topic knowledge.</span></div>
+      <div>“Bidirectional recurrent neural networks”: Schuster and Paliwal; for the fake title, Graves and Schmidhuber. <span class="verdict">Memory of the paper.</span></div>
+    </div>
+    <p class="small">Same on Qwen3.8-27B (50% kept) and Gemma 4 base (42%). To claim memory of a paper, use the strict "hard-known" label: passing every level, including wrong lists that share most of the team.</p>
+  </section>
+
+  <section class="card grow">
+    <h2><span class="num">8</span>Newer models: weaker, same pattern</h2>
+    <table class="models">
+      <tr><th>Model</th><th>Chat</th><th>BibTeX</th><th>Knows but<br>doesn't say*</th></tr>
+      <tr><td>Qwen3-32B</td><td>3.1%</td><td>5.6%</td><td>88%</td></tr>
+      <tr><td>Qwen3.8-27B (Aug 2026)</td><td>1.8%</td><td>2.9%</td><td>93%</td></tr>
+      <tr><td>Gemma 4 31B, chat version</td><td>1.6%</td><td class="muted">no raw text</td><td>93%</td></tr>
+      <tr><td>Gemma 4 31B, base version</td><td class="muted">no chat</td><td>10.4%</td><td class="muted">–</td></tr>
+    </table>
+    <p class="small">* Of the papers a model "knows" in multiple choice, the share whose chat answer names no true author. 4-bit weights cost Qwen3.8 a third of its recall; 8-bit weights cost Qwen3-32B nothing. Half of Gemma 4's chat answers loop until the length limit.</p>
+  </section>
+</div>
+
+<!-- column 4: selection signals, takeaways, limitations -->
+<div class="col">
+  <section class="card">
+    <h2><span class="num">9</span>Selection signals are real, but small</h2>
+    <p class="caption">When several question forms name the same person, it is far more often a true author:</p>
+    <img class="chart" src="figs/votes.svg" alt="Share of true authors by number of agreeing formats">
+    <p class="caption" style="margin-top:0.1in">A linear probe on the hidden state separates true from false candidates better than counting, and only for the paper's own title:</p>
+    <img class="chart" src="figs/probe.svg" alt="Probe ranking AUC by layer">
+    <ul class="tight" style="margin-top:0.1in">
+      <li>“Bidirectional recurrent neural networks”: samples name Amari 40 times and Schuster twice; the probe ranks <b>Schuster</b> first.</li>
+      <li>Yet the probe lifts recall only from 4.7% to 5.2% (+0.5 [+0.3, +0.7]).</li>
+      <li>First author first: 6.2%. A true author is among the top 3 first names for only 14% of papers; picking with the answer key gives 9.0%.</li>
+    </ul>
+  </section>
+
+  <section class="card take">
+    <h2>Takeaways</h2>
+    <ol>
+      <li><b>Chat answers understate what models remember.</b> Compare every method with one BibTeX answer: a free baseline.</li>
+      <li><b>Multiple-choice "knowing" is mostly topic knowledge.</b> Use hard-known to claim memory of a paper.</li>
+      <li><b>The bottleneck is generating true names,</b> not choosing among them.</li>
+    </ol>
+  </section>
+
+  <section class="card grow">
+    <h2>Limitations and future work</h2>
+    <ul class="tight">
+      <li>Gemma 4: 2.7 of the 8.8 points cannot be split between the base version and the question form; neither version can be asked the other's way.</li>
+      <li>BibTeX in the chat: one wording. Fake titles: easiest multiple choice only.</li>
+      <li>Papers cited ≤ 32 times (44% of the test papers): every method stays under 1% (card 5). Little memory to get out.</li>
+    </ul>
+    <div class="label">Next</div>
+    <ul class="tight">
+      <li>Read the probe inside the BibTeX prompt to pick the first author.</li>
+      <li>Fake titles on the hardest multiple choice.</li>
+      <li>More base models.</li>
+    </ul>
+    <ol class="refs">
+      <li>Zhong et al. Dreaming Up Authors: Factual Prevalence and LLM Hallucinations in Academic Authorship Attribution. EMNLP 2026.</li>
+      <li>Gekhman et al. Inside-Out: Hidden Factual Knowledge in LLMs. COLM 2025.</li>
+      <li>Orgad et al. LLMs Know More Than They Show. ICLR 2025.</li>
+      <li>Wang et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023.</li>
+      <li>Qwen Team, Qwen3 Technical Report, 2025 · Gemma Team, Gemma 4 Technical Report, 2026 · Kwon et al., vLLM, SOSP 2023.</li>
+    </ol>
+  </section>
+</div>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="774pt" height="198pt" viewBox="0 0 774 198" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-07T17:17:32.878891</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 198 
+L 774 198 
+L 774 0 
+L 0 0 
+L 0 198 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Segoe UI'; text-anchor: start; fill: #191919" x="1.44" y="23.07975" transform="rotate(-0 1.44 23.07975)">Picks the true author list in multiple choice</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 21px; font-family: 'Segoe UI'; text-anchor: start; fill: #666666" x="1.44" y="50.091844" transform="rotate(-0 1.44 50.091844)">72.8% of papers  →  64.2% with the fake title</text>
+   </g>
+   <g id="patch_2">
+    <path d="M 6.48 61.794 
+L 633.094215 61.794 
+Q 638.134215 61.794 638.134215 66.834 
+L 638.134215 81.558 
+Q 638.134215 86.598 633.094215 86.598 
+L 6.48 86.598 
+Q 1.44 86.598 1.44 81.558 
+L 1.44 66.834 
+Q 1.44 61.794 6.48 61.794 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #cce3fd"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 1.44 61.794 
+L 11.52 61.794 
+L 11.52 86.598 
+L 1.44 86.598 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #cce3fd"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 6.48 61.794 
+L 557.964298 61.794 
+Q 563.004298 61.794 563.004298 66.834 
+L 563.004298 81.558 
+Q 563.004298 86.598 557.964298 86.598 
+L 6.48 86.598 
+Q 1.44 86.598 1.44 81.558 
+L 1.44 66.834 
+Q 1.44 61.794 6.48 61.794 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 1.44 61.794 
+L 11.52 61.794 
+L 11.52 86.598 
+L 1.44 86.598 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #257de0"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Segoe UI'; text-anchor: start; fill: #191919" x="1.44" y="118.47975" transform="rotate(-0 1.44 118.47975)">Names true authors in its BibTeX answer</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 21px; font-family: 'Segoe UI'; text-anchor: start; fill: #666666" x="1.44" y="145.491844" transform="rotate(-0 1.44 145.491844)">22.1 per 100 papers  →  9.5 with the fake title</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 6.48 157.194 
+L 633.094215 157.194 
+Q 638.134215 157.194 638.134215 162.234 
+L 638.134215 176.958 
+Q 638.134215 181.998 633.094215 181.998 
+L 6.48 181.998 
+Q 1.44 181.998 1.44 176.958 
+L 1.44 162.234 
+Q 1.44 157.194 6.48 157.194 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #cce3fd"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 1.44 157.194 
+L 11.52 157.194 
+L 11.52 181.998 
+L 1.44 181.998 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #cce3fd"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 6.48 157.194 
+L 269.541818 157.194 
+Q 274.581818 157.194 274.581818 162.234 
+L 274.581818 176.958 
+Q 274.581818 181.998 269.541818 181.998 
+L 6.48 181.998 
+Q 1.44 181.998 1.44 176.958 
+L 1.44 162.234 
+Q 1.44 157.194 6.48 157.194 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 1.44 157.194 
+L 11.52 157.194 
+L 11.52 181.998 
+L 1.44 181.998 
+z
+" clip-path="url(#p57d98f76f1)" style="fill: #257de0"/>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'Segoe UI'; text-anchor: start; fill: #191919" x="654.05157" y="80.574906" transform="rotate(-0 654.05157 80.574906)">88% kept</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'Segoe UI'; text-anchor: start; fill: #191919" x="654.05157" y="175.974906" transform="rotate(-0 654.05157 175.974906)">43% kept</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p57d98f76f1">
+   <rect x="1.44" y="3.6" width="770.4" height="190.8"/>
+  </clipPath>
+ </defs>
+</svg>
