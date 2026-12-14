@@ -25,3 +25,5 @@ data/external/s2_cache_match/
 data/outputs/*_mirror.log
 # LaTeX build output (Tectonic)
 docs/paper/build/
+# Silent preview of the video (tools/video/build_video.py without --audio); the recorded video replaces it
+docs/video/preview_silent.*

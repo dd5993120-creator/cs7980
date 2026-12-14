@@ -70,6 +70,18 @@ The claude.ai history behind this project is in docs/chat/ (part 1 verbatim, par
   it writes no _script.md. Numbers come from the analysis files and RESULTS.md section 10 (fail loudly). pptxgenjs
   styles all line series alike, so writeDeck() makes the probe chart's "Counting" series dashed; a value axis must
   start at a multiple of its major unit (from 0.45 the ticks read 0.5, 0.6, ... one step off).
+- Video script (2026-12-13; the user gave no length, so about 3 minutes): docs/video/Generate_then_Select_video_script.md,
+  eight scenes that walk through the poster's cards (the 12/14 slides named as stand-ins), the user's track only.
+  Its narration (431 words, 3:33) is what the takes recorded on 2026-12-13 say.
+- Video build: the user records the narration only (one take per scene); the pictures come from
+  tools/video/build_video.py (poster crops via pymupdf, captions burned in, ffmpeg from imageio_ffmpeg; no system
+  ffmpeg). Without --audio it writes docs/video/preview_silent.mp4 timed at 140 wpm; with --audio docs/video/audio
+  (1.m4a to 8.m4a: copies of the Sound Recorder files in Documents/录音, mapped by recording order and length),
+  docs/video/Generate_then_Select_video.mp4. Captions are the script's narration, so the narration must say what the
+  takes say: check a new take with faster-whisper small.en (installed, model cached under ~/.cache/huggingface; run
+  offline) and fix the narration, keeping the plan as "Planned wording". Caption changes come from Whisper's word
+  timestamps snapped to energy pauses (Whisper stretches word edges over pauses, so its word times alone mislead),
+  else a pause-fitting dynamic programme (--no-whisper). Shot list and crop rectangles are at the top of the script.
 - Team report (2026-11-01):
   - docs/paper/sigconf.tex is the team paper. Our additions are the Data and Setup section, the
     generate-then-select parts of Methods, Results and Discussion, and the timeline. Teammates have bracketed
