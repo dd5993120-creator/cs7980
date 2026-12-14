@@ -64,6 +64,12 @@ The claude.ai history behind this project is in docs/chat/ (part 1 verbatim, par
 - Talk outline and script (2026-12-10; the user asked for every new result since 11/24, in English, no slides):
   docs/slides/Generate_then_Select_Update5_script.md, nine parts (fake titles, the probe, the combined rule, bib3x,
   newer models in bf16, bib3chat, Gemma 4's pretrained checkpoint), about 10.5 minutes, with a 6.5-minute cut.
+- Final-talk slides (2026-12-13, for the 12/14 talk): tools/slides/build_update5.js builds
+  docs/slides/Generate_then_Select_Update5.pptx (then render_wps.ps1 for the PDF), nine slides in the Update 4
+  template, one per script part. Its speaker notes are read from the script above, so edit the script and rebuild;
+  it writes no _script.md. Numbers come from the analysis files and RESULTS.md section 10 (fail loudly). pptxgenjs
+  styles all line series alike, so writeDeck() makes the probe chart's "Counting" series dashed; a value axis must
+  start at a multiple of its major unit (from 0.45 the ticks read 0.5, 0.6, ... one step off).
 - Team report (2026-11-01):
   - docs/paper/sigconf.tex is the team paper. Our additions are the Data and Setup section, the
     generate-then-select parts of Methods, Results and Discussion, and the timeline. Teammates have bracketed
