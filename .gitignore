@@ -19,5 +19,9 @@ data/outputs/**/*.tar.gz
 colab/gts_bundle.zip
 # Raw Semantic Scholar responses, cached by tools/fetch_s2.py
 data/external/s2_cache/
+# Raw Semantic Scholar responses of the fake-title check (tools/check_fake_titles.py)
+data/external/s2_cache_match/
 # Local log of tools/mirror_remote.sh runs
 data/outputs/*_mirror.log
+# LaTeX build output (Tectonic)
+docs/paper/build/

@@ -156,6 +156,40 @@ def run_open(llm, papers: list[dict], out_dir: Path, *, mode: str, n: int,
             f"{time.time() - t0:.0f}s ({n_tok / max(time.time() - t0, 1e-9):,.0f} tok/s)")
 
 
+def run_prompts(llm, records: list[dict], out_dir: Path, *, mode: str, n: int, temperature: float,
+                chunk_size: int, log=print, max_tokens: int = MAX_NEW_TOKENS) -> None:
+    """Open-question answers for records that carry their own format (gts.formats): the prompt
+    comes from build_prompt, with the format's stop strings. Same sampling as run_open (top_p 1,
+    no top_k, a fixed seed per paper and mode); one record per line."""
+    from vllm import SamplingParams
+
+    from gts.formats import STOP, build_prompt
+
+    tokenizer = llm.get_tokenizer()
+    out_dir = Path(out_dir)
+    for idx, chunk in _chunks(records, chunk_size):
+        dest = out_dir / f"chunk_{idx:03d}.jsonl.gz"
+        if dest.exists():
+            continue
+        t0 = time.time()
+        prompts = [build_prompt(r, tokenizer) for r in chunk]
+        params = [SamplingParams(n=n, temperature=temperature, max_tokens=max_tokens, top_p=1.0,
+                                 stop=STOP[r["fmt"]],
+                                 seed=None if temperature == 0 else paper_seed(r["paper_id"], mode))
+                  for r in chunk]
+        outputs = llm.generate(prompts, params, use_tqdm=False)
+        rows = [{
+            "record_id": r["record_id"], "paper_id": r["paper_id"],
+            "texts": [o.text for o in out.outputs],
+            "finish": [o.finish_reason for o in out.outputs],
+            "n_tokens": [len(o.token_ids) for o in out.outputs],
+        } for r, out in zip(chunk, outputs)]
+        _write_chunk(rows, dest)
+        n_tok = sum(sum(r["n_tokens"]) for r in rows)
+        log(f"[{mode}] chunk {idx:03d}: {len(chunk)} records, {n_tok:,} tokens, "
+            f"{time.time() - t0:.0f}s ({n_tok / max(time.time() - t0, 1e-9):,.0f} tok/s)")
+
+
 def _token_logprobs(first_token_logprobs: dict, wanted, normalise=str.strip) -> dict:
     """Log-probability of each wanted token among the top ones, merging variants
     such as "A" and " A" (log-sum-exp)."""
