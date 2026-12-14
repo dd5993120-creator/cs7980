@@ -1,0 +1,11 @@
+MIRROR: s5n_gemma4base_bib3_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_gemma4base_bib3_greedy/chunk_001.jsonl.gz
+MIRROR: s5n_gemma4base_bib3_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_gemma4base_bib3_greedy/chunk_003.jsonl.gz
+MIRROR: s5n_gemma4base_bib3_greedy/chunk_004.jsonl.gz
+MIRROR: s5n_gemma4base_fake_bib3_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_gemma4base_fake_bib3_greedy/chunk_001.jsonl.gz
+MIRROR: s5n_gemma4base_fake_bib3_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_gemma4base_fake_bib3_greedy/chunk_003.jsonl.gz
+MIRROR: s5n_gemma4base_fake_bib3_greedy/chunk_004.jsonl.gz
+MIRROR: s5n_gemma4base_para_bib3_greedy/chunk_000.jsonl.gz

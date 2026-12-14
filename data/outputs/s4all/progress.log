@@ -1,0 +1,30 @@
+21:07:04 remote_steps loaded
+21:07:04 session3 loaded
+21:07:04 session4 loaded
+21:07:04 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 87.0}
+21:11:26 model loaded in 263s
+21:12:01 [gen4_bib3_greedy] chunk 000: 2048 records, 62,795 tokens, 35s (1,798 tok/s)
+21:12:35 [gen4_bib3_greedy] chunk 001: 2048 records, 56,585 tokens, 34s (1,682 tok/s)
+21:13:10 [gen4_bib3_greedy] chunk 002: 2048 records, 60,615 tokens, 35s (1,743 tok/s)
+21:13:44 [gen4_bib3_greedy] chunk 003: 2048 records, 58,872 tokens, 34s (1,712 tok/s)
+21:13:59 [gen4_bib3_greedy] chunk 004: 913 records, 26,211 tokens, 15s (1,729 tok/s)
+21:13:59 gen4all bib3 greedy done in 153s for 9105 records
+21:14:26 [gen4_list3_greedy] chunk 000: 2048 records, 43,861 tokens, 27s (1,609 tok/s)
+21:14:53 [gen4_list3_greedy] chunk 001: 2048 records, 43,125 tokens, 27s (1,617 tok/s)
+21:15:20 [gen4_list3_greedy] chunk 002: 2048 records, 43,293 tokens, 27s (1,613 tok/s)
+21:15:47 [gen4_list3_greedy] chunk 003: 2048 records, 45,436 tokens, 27s (1,665 tok/s)
+21:16:00 [gen4_list3_greedy] chunk 004: 913 records, 19,092 tokens, 12s (1,539 tok/s)
+21:16:00 gen4all list3 greedy done in 120s for 9105 records
+21:16:46 [gen4_chat3_greedy] chunk 000: 2048 records, 64,873 tokens, 47s (1,394 tok/s)
+21:17:31 [gen4_chat3_greedy] chunk 001: 2048 records, 61,763 tokens, 45s (1,372 tok/s)
+21:18:17 [gen4_chat3_greedy] chunk 002: 2048 records, 62,637 tokens, 45s (1,378 tok/s)
+21:19:02 [gen4_chat3_greedy] chunk 003: 2048 records, 61,690 tokens, 45s (1,360 tok/s)
+21:19:21 [gen4_chat3_greedy] chunk 004: 913 records, 26,551 tokens, 19s (1,429 tok/s)
+21:19:21 gen4all chat3 greedy done in 201s for 9105 records
+21:20:08 [gen4_bib0_greedy] chunk 000: 2048 records, 115,342 tokens, 47s (2,444 tok/s)
+21:20:54 [gen4_bib0_greedy] chunk 001: 2048 records, 110,729 tokens, 47s (2,378 tok/s)
+21:21:42 [gen4_bib0_greedy] chunk 002: 2048 records, 115,844 tokens, 47s (2,447 tok/s)
+21:22:28 [gen4_bib0_greedy] chunk 003: 2048 records, 111,275 tokens, 47s (2,390 tok/s)
+21:22:46 [gen4_bib0_greedy] chunk 004: 913 records, 50,448 tokens, 18s (2,793 tok/s)
+21:22:46 gen4all bib0 greedy done in 206s for 9105 records
+21:22:46 meta {'model': 'Qwen/Qwen3-32B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-18T21:22:46Z', 'session': '4-full-greedy', 'gen4all': {'arms_greedy': ['bib3', 'list3', 'chat3', 'bib0'], 'greedy': {'n': 1, 'temperature': 0.0}, 'max_new_tokens': 96}, 'gpu_memory_utilization': 0.88}

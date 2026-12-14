@@ -1,0 +1,12 @@
+18:31:17 remote_steps loaded
+18:31:17 session3 loaded
+18:31:17 session4 loaded
+18:31:17 hold loaded
+18:31:17 session5 loaded
+18:31:17 session5_new loaded
+18:31:31 spec {'model': 'RedHatAI/Qwen3.8-27B-INT4', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.92, 'precision': 'int4 weights (w4a16)', 'max_model_len': 2048, 'gpu_gib': 22.5, 'enforce_eager': True, 'free_disk_gib': 67.0}
+18:34:37 RedHatAI/Qwen3.8-27B-INT4 loaded in 187s
+18:47:29 [s5n_qwen38_int4_chat0_greedy] chunk 000: 2048 records, 31,782 tokens, 772s (41 tok/s)
+MIRROR: s5n_qwen38_int4_chat0_greedy/chunk_000.jsonl.gz
+18:59:22 [s5n_qwen38_int4_chat0_greedy] chunk 001: 2048 records, 31,812 tokens, 712s (45 tok/s)
+MIRROR: s5n_qwen38_int4_chat0_greedy/chunk_001.jsonl.gz

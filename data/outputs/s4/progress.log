@@ -1,0 +1,97 @@
+18:57:25 remote_steps loaded
+18:57:25 session3 loaded
+18:57:25 session4 loaded
+18:57:25 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 87.0}
+19:01:56 model loaded in 271s
+19:01:58 [peek chat3] 'Monolithic integration of GaAs devices with comple' -> 'David J. Frank; John E. Bowers; James S. Harris; Robert A. York; John D. Cressler; James R. Lang; Robert G. Bo' => 'David J. Frank; John E. Bowers; James S. Harris; Robert A. York; John D. Cressler; James R. Lang; Robert G. Bo'
+19:01:58 [peek chat3] 'The influence of priming and pre‐existing knowledg' -> 'Ruth A. Ettinger; Karen Mustian; Karen S. Sagar; Karen A. Gelmon; Karen L. Syrjala; Karen L. Schwartzberg; Kar' => 'Ruth A. Ettinger; Karen Mustian; Karen S. Sagar; Karen A. Gelmon; Karen L. Syrjala; Karen L. Schwartzberg; Kar'
+19:01:58 [peek chat3] 'Structural and luminescence characterization of po' -> 'R. A. S. Ferreira; M. C. B. Oliveira; A. J. G. Zarbin' => 'R. A. S. Ferreira; M. C. B. Oliveira; A. J. G. Zarbin'
+19:01:58 [peek chat3] 'Magnetic nanoparticle-based drug delivery for canc' -> 'Xiaohua Zhang; Jianping Wang; Zhiyuan Gu; Xingguo Wang; Jianhong Wang; Xuejun Cai; Zhiyong Zhang; Xiaoyuan Che' => 'Xiaohua Zhang; Jianping Wang; Zhiyuan Gu; Xingguo Wang; Jianhong Wang; Xuejun Cai; Zhiyong Zhang; Xiaoyuan Che'
+19:01:58 [peek chat3] 'Heavy use of prophylactic antibiotics in aquacultu' -> 'Anders Dalsgaard; Flemming O. Andersen; Finn H. Larsen; Henrik Sørum; Søren M. Sørensen' => 'Anders Dalsgaard; Flemming O. Andersen; Finn H. Larsen; Henrik Sørum; Søren M. Sørensen'
+19:01:58 [peek chat3] 'Theoretical and experimental study of the collidin' -> 'Robert L. Byer; James E. Butler; James R. Leger' => 'Robert L. Byer; James E. Butler; James R. Leger'
+19:02:00 [peek list3] 'Monolithic integration of GaAs devices with comple' -> ' John E. Bowers, James S. Harris' => 'John E. Bowers, James S. Harris'
+19:02:00 [peek list3] 'The influence of priming and pre‐existing knowledg' -> ' Karen Mustian, Karen A. Gelmon, Karen S. Panageotou, Karen L. Syrjala, Karen A. Gelmon, Karen S. Panageotou, ' => 'Karen Mustian, Karen A. Gelmon, Karen S. Panageotou, Karen L. Syrjala, Karen A. Gelmon, Karen S. Panageotou, K'
+19:02:00 [peek list3] 'Structural and luminescence characterization of po' -> ' M. A. Vijayalakshmi, S. S. Bhaskar, S. Anandhan, S. S. Mohan, R. Balasubramaniam' => 'M. A. Vijayalakshmi, S. S. Bhaskar, S. Anandhan, S. S. Mohan, R. Balasubramaniam'
+19:02:00 [peek list3] 'Magnetic nanoparticle-based drug delivery for canc' -> ' S. M. Moghimi, A. C. Hunter, J. C. Murray' => 'S. M. Moghimi, A. C. Hunter, J. C. Murray'
+19:02:00 [peek list3] 'Heavy use of prophylactic antibiotics in aquacultu' -> " A. D. W. Dobson, M. J. O'Brien, M. Gettinby, D. J. While, A. D. M. Smith" => "A. D. W. Dobson, M. J. O'Brien, M. Gettinby, D. J. While, A. D. M. Smith"
+19:02:00 [peek list3] 'Theoretical and experimental study of the collidin' -> ' R. L. Byer, M. M. Fejer, A. Yariv' => 'R. L. Byer, M. M. Fejer, A. Yariv'
+19:02:05 [peek bib0] 'Monolithic integration of GaAs devices with comple' -> '<NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and ' => '<NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>'
+19:02:05 [peek bib0] 'The influence of priming and pre‐existing knowledg' -> '<NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and ' => '<NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>'
+19:02:05 [peek bib0] 'Structural and luminescence characterization of po' -> '<NAME> and <NAME> and <NAME> and <NAME> and <<NAME>' => '<NAME>; <NAME>; <NAME>; <NAME>; <<NAME>'
+19:02:05 [peek bib0] 'Magnetic nanoparticle-based drug delivery for canc' -> 'M. A. Khan and S. A. Khan and M. A. Kamal and M. A. Siddiqui and M. A. Ansari and M. A. Ansari and M. A. Ansar' => 'M. A. Khan; S. A. Khan; M. A. Kamal; M. A. Siddiqui; M. A. Ansari; M. A. Ansari; M. A. Ansari; M. A. Ansari; M'
+19:02:05 [peek bib0] 'Heavy use of prophylactic antibiotics in aquacultu' -> 'Davies, J and Davies, D' => 'J Davies; D Davies'
+19:02:05 [peek bib0] 'Theoretical and experimental study of the collidin' -> '<NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and <NAME> and ' => '<NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>; <NAME>'
+19:02:09 [peek list3_cue] 'Monolithic integration of GaAs devices with comple' -> ' M. J. W. Rodwell' => 'K. Ma, M. J. W. Rodwell'
+19:02:09 [peek list3_cue] 'The influence of priming and pre‐existing knowledg' -> ' M. J. H. A. M. Schagen, M. J. H. A. M. Schagen' => 'S. Schagen, M. J. H. A. M. Schagen, M. J. H. A. M. Schagen'
+19:02:09 [peek list3_cue] 'Structural and luminescence characterization of po' -> ' M. Šljivančanin, M. Petrović, M. Gavrilović, M. Milović, M. Ristić' => 'S. Stojadinović, M. Šljivančanin, M. Petrović, M. Gavrilović, M. Milović, M. Ristić'
+19:02:09 [peek list3_cue] 'Magnetic nanoparticle-based drug delivery for canc' -> ' M. Hofmann, M. Schäfer, M. Zeisberger, M. R. Hofmann' => 'R. Tietze, M. Hofmann, M. Schäfer, M. Zeisberger, M. R. Hofmann'
+19:02:09 [peek list3_cue] 'Theoretical and experimental study of the collidin' -> ' V. A. Kozlov, A. V. Krylov' => 'M. I. Demchuk, V. A. Kozlov, A. V. Krylov'
+19:02:09 [peek list3_cue] 'Macrophage migration inhibitory factor (MIF) susta' -> ' M. Bacher, M. L. Corr, M. D. Burdick, M. T. Quinn, M. A. Palladino, M. E. Selman, M. L. A. Palladino, M. A. P' => 'R. Mitchell, M. Bacher, M. L. Corr, M. D. Burdick, M. T. Quinn, M. A. Palladino, M. E. Selman, M. L. A. Pallad'
+19:02:12 [peek list3_anchor] 'Monolithic integration of GaAs devices with comple' -> ' James S. Harris' => 'John E. Bowers, James S. Harris'
+19:02:12 [peek list3_anchor] 'The influence of priming and pre‐existing knowledg' -> ' Karen A. Gelmon, Karen S. Panageotou, Karen L. Syrjala, Karen A. Gelmon, Karen S. Panageotou, Karen L. Syrjal' => 'Karen Mustian, Karen A. Gelmon, Karen S. Panageotou, Karen L. Syrjala, Karen A. Gelmon, Karen S. Panageotou, K'
+19:02:12 [peek list3_anchor] 'Structural and luminescence characterization of po' -> ' Y. Wang, Y. Zhang, Y. Wang, Y. Zhang, Y. Wang' => 'J. Wang, Y. Wang, Y. Zhang, Y. Wang, Y. Zhang, Y. Wang'
+19:02:12 [peek list3_anchor] 'Magnetic nanoparticle-based drug delivery for canc' -> ' Mohammad Reza Alizadeh, Samira Karimkhanloo, Mohammad Reza Gholami, Mohammad Reza Aghasadeghi, Mohammad Reza ' => 'Alireza Akbarzadeh, Mohammad Reza Alizadeh, Samira Karimkhanloo, Mohammad Reza Gholami, Mohammad Reza Aghasade'
+19:02:12 [peek list3_anchor] 'Heavy use of prophylactic antibiotics in aquacultu' -> ' Maria Helena S. Medeiros, Maria José A. Saavedra' => 'Anabela C. Ferreira, Maria Helena S. Medeiros, Maria José A. Saavedra'
+19:02:12 [peek list3_anchor] 'Theoretical and experimental study of the collidin' -> ' M. M. Fejer, A. Yariv' => 'R. L. Byer, M. M. Fejer, A. Yariv'
+19:02:17 [peek chat0_anchor] 'Monolithic integration of GaAs devices with comple' -> ' John C. Campbell; James S. Harris; Michael R. Krames; Shuji Nakamura; James R. Shealy; Robert F. Davis; James' => 'John E. Bowers; John C. Campbell; James S. Harris; Michael R. Krames; Shuji Nakamura; James R. Shealy; Robert '
+19:02:17 [peek chat0_anchor] 'The influence of priming and pre‐existing knowledg' -> ' Karen A. Gelmon; Karen S. Sagar; Karen L. Syrjala; Karen L. Schwartzberg; Karen A. Gelmon' => 'Karen Mustian; Karen A. Gelmon; Karen S. Sagar; Karen L. Syrjala; Karen L. Schwartzberg; Karen A. Gelmon'
+19:02:17 [peek chat0_anchor] 'Structural and luminescence characterization of po' -> ' Y. Zhang; X. Zhang; Y. Wang; Z. Zhang' => 'J. Wang; Y. Zhang; X. Zhang; Y. Wang; Z. Zhang'
+19:02:17 [peek chat0_anchor] 'Magnetic nanoparticle-based drug delivery for canc' -> ' Mohammadreza Zarghami; Mohammad Reza Jaafari' => 'Alireza Akbarzadeh; Mohammadreza Zarghami; Mohammad Reza Jaafari'
+19:02:17 [peek chat0_anchor] 'Heavy use of prophylactic antibiotics in aquacultu' -> ' Célia M. L.ino; Maria J. Ascensão; Maria T. C. Pacheco; Maria J. C. Matos; Maria J. C. Pinto; Maria J. C. Lin' => 'Anabela C. Ferreira; Célia M. L.ino; Maria J. Ascensão; Maria T. C. Pacheco; Maria J. C. Matos; Maria J. C. Pi'
+19:02:17 [peek chat0_anchor] 'Theoretical and experimental study of the collidin' -> ' M. M. Fejer; A. Yariv' => 'R. L. Byer; M. M. Fejer; A. Yariv'
+19:03:45 [gen4_chat3_greedy] chunk 000: 1023 records, 31,697 tokens, 20s (1,552 tok/s)
+19:06:47 [gen4_chat3_samples] chunk 000: 256 records, 412,825 tokens, 182s (2,270 tok/s)
+19:09:44 [gen4_chat3_samples] chunk 001: 256 records, 398,990 tokens, 177s (2,256 tok/s)
+19:12:45 [gen4_chat3_samples] chunk 002: 256 records, 401,294 tokens, 181s (2,213 tok/s)
+19:15:38 [gen4_chat3_samples] chunk 003: 255 records, 385,958 tokens, 173s (2,237 tok/s)
+19:15:38 gen4 chat3 done in 733s for 1023 records
+19:15:51 [gen4_list3_greedy] chunk 000: 1023 records, 21,389 tokens, 14s (1,567 tok/s)
+19:17:24 [gen4_list3_samples] chunk 000: 256 records, 217,734 tokens, 93s (2,344 tok/s)
+19:18:57 [gen4_list3_samples] chunk 001: 256 records, 213,186 tokens, 93s (2,292 tok/s)
+19:20:31 [gen4_list3_samples] chunk 002: 256 records, 219,531 tokens, 94s (2,347 tok/s)
+19:22:03 [gen4_list3_samples] chunk 003: 255 records, 210,087 tokens, 92s (2,281 tok/s)
+19:22:03 gen4 list3 done in 385s for 1023 records
+19:23:25 [score] chunk 000: 11103 records, 368,745 prompt tokens, 68s
+19:23:25 gen4 score chat3 done in 68s for 11103 records
+19:24:42 [score] chunk 000: 11124 records, 369,940 prompt tokens, 69s
+19:24:42 gen4 score list3 done in 69s for 11124 records
+19:24:55 [gen4_list3_cue_greedy] chunk 000: 832 records, 18,434 tokens, 13s (1,441 tok/s)
+19:26:27 [gen4_list3_cue_samples] chunk 000: 256 records, 212,808 tokens, 93s (2,299 tok/s)
+19:27:56 [gen4_list3_cue_samples] chunk 001: 256 records, 201,823 tokens, 89s (2,269 tok/s)
+19:29:27 [gen4_list3_cue_samples] chunk 002: 256 records, 205,095 tokens, 91s (2,262 tok/s)
+19:29:50 [gen4_list3_cue_samples] chunk 003: 64 records, 49,070 tokens, 23s (2,111 tok/s)
+19:29:50 gen4 list3_cue done in 308s for 832 records
+19:30:09 [gen4_chat0_anchor_greedy] chunk 000: 1023 records, 26,815 tokens, 19s (1,423 tok/s)
+19:32:18 [gen4_chat0_anchor_samples] chunk 000: 256 records, 352,775 tokens, 129s (2,727 tok/s)
+19:34:20 [gen4_chat0_anchor_samples] chunk 001: 256 records, 327,381 tokens, 122s (2,694 tok/s)
+19:36:19 [gen4_chat0_anchor_samples] chunk 002: 256 records, 321,892 tokens, 120s (2,690 tok/s)
+19:38:14 [gen4_chat0_anchor_samples] chunk 003: 255 records, 315,362 tokens, 115s (2,744 tok/s)
+19:38:14 gen4 chat0_anchor done in 504s for 1023 records
+19:38:28 [gen4_list3_anchor_greedy] chunk 000: 1023 records, 14,701 tokens, 14s (1,057 tok/s)
+19:39:47 [gen4_list3_anchor_samples] chunk 000: 256 records, 168,367 tokens, 79s (2,133 tok/s)
+19:41:04 [gen4_list3_anchor_samples] chunk 001: 256 records, 155,091 tokens, 76s (2,028 tok/s)
+19:42:23 [gen4_list3_anchor_samples] chunk 002: 256 records, 164,190 tokens, 79s (2,078 tok/s)
+19:43:39 [gen4_list3_anchor_samples] chunk 003: 255 records, 158,625 tokens, 76s (2,090 tok/s)
+19:43:39 gen4 list3_anchor done in 324s for 1023 records
+19:43:59 [gen4_bib0_greedy] chunk 000: 1023 records, 54,623 tokens, 20s (2,720 tok/s)
+19:43:59 gen4 bib0 greedy done in 20s for 1023 records
+19:43:59 MAIN DONE
+19:44:32 [gen4_bib3_greedy] chunk 000: 1023 records, 30,236 tokens, 17s (1,805 tok/s)
+19:44:32 gen4 bib3 greedy done in 17s for 1023 records
+19:44:32 bib3 greedy: 0.0% of 1023 answers hold <NAME>
+19:44:32 [bib3] 'Huang, Y. and Duan, X. and Miao, Y. and Cui, Y.' => 'Y. Huang; X. Duan; Y. Miao; Y. Cui'
+19:44:32 [bib3] 'Hofman, Marta and Schagen, Sanne B and Aaronson, Neil K and Schroevers, Marco J and van der Hulst, René R W J ' => 'Marta Hofman; Sanne B Schagen; Neil K Aaronson; Marco J Schroevers; René R W J van der Hulst; Corine P M van d'
+19:44:32 [bib3] 'Kang, Min and Kim, Young-Soo and Kim, Young-Kwan and Kim, Young-Soo' => 'Min Kang; Young-Soo Kim; Young-Kwan Kim; Young-Soo Kim'
+19:44:32 [bib3] 'Chen, Xing and Zhang, Yaxin and Wang, Yujun' => 'Xing Chen; Yaxin Zhang; Yujun Wang'
+19:44:32 [bib3] 'Davies, Julian and Davies, David' => 'Julian Davies; David Davies'
+19:44:32 [bib3] 'Koechner, W. and Kuznia, C. and Koechner, W.' => 'W. Koechner; C. Kuznia; W. Koechner'
+19:46:36 [gen4_bib3_samples] chunk 000: 256 records, 300,918 tokens, 124s (2,424 tok/s)
+19:48:38 [gen4_bib3_samples] chunk 001: 256 records, 295,677 tokens, 122s (2,432 tok/s)
+19:50:43 [gen4_bib3_samples] chunk 002: 256 records, 301,332 tokens, 125s (2,405 tok/s)
+19:52:44 [gen4_bib3_samples] chunk 003: 255 records, 292,990 tokens, 120s (2,435 tok/s)
+19:52:44 gen4 bib3 done in 491s for 1023 records
+19:54:02 [score] chunk 000: 11196 records, 372,087 prompt tokens, 69s
+19:54:02 gen4 score bib3 done in 69s for 11196 records
+19:54:02 meta {'model': 'Qwen/Qwen3-32B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-18T19:54:02Z', 'session': 4, 'gen4': {'arms_sampled': ['chat3', 'list3', 'list3_cue', 'chat0_anchor', 'list3_anchor', 'bib3'], 'greedy_only': ['bib0'], 'scored': ['chat3', 'list3', 'bib3'], 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0}, 'max_new_tokens': 96, 'note': 'bib0 greedy answers were mostly <NAME> placeholders, so bib0 was not sampled; bib3 (three complete BibTeX entries first) was added'}, 'gpu_memory_utilization': 0.88}
+19:54:02 packed /content/outputs_s4.tar.gz (9.3 MB)
+19:54:02 ALL DONE

@@ -1,0 +1,144 @@
+loaded ['bib0', 'bib3', 'chat0', 'chat0_200', 'chat0_anchor', 'chat3', 'list3', 'list3_anchor', 'list3_cue'] for 256 papers in 2s
+pools built in 88s
+# Session 4: how the question is asked
+
+256 papers of the control subset (79 tune, 177 test). Arms: chat0, chat3, list3, bib0, bib3, list3_cue, list3_anchor, chat0_anchor.
+
+## 1. Greedy answers per format
+
+Recall = 1 - mean HR2 (percent). Gains are paired against the paper's prompt (chat0) on the same
+papers, with 95% bootstrap intervals (2000 resamples). A <NAME> placeholder counts as a
+false name, as the paper's matcher scores it.
+
+| papers       |   n | format   |   recall % |   true / 100 |   false / 100 |   papers with a true author |   answers with <NAME> |   recall gain | gain CI         |   true gain | true gain CI     |
+|:-------------|----:|:---------|-----------:|-------------:|--------------:|----------------------------:|----------------------:|--------------:|:----------------|------------:|:-----------------|
+| all          | 256 | chat0    |      5.645 |       19.141 |       539.062 |                       0.137 |                 0.000 |       nan     | nan             |     nan     | nan              |
+| all          | 256 | chat3    |      6.258 |       19.922 |       507.812 |                       0.129 |                 0.000 |         0.613 | [-0.50, +1.84]  |       0.781 | [-5.08, +7.03]   |
+| all          | 256 | list3    |      8.264 |       22.656 |       316.797 |                       0.141 |                 0.000 |         2.619 | [+0.82, +4.67]  |       3.516 | [-2.34, +9.77]   |
+| all          | 256 | bib0     |      6.558 |       26.953 |      1157.422 |                       0.121 |                 0.516 |         0.912 | [-1.36, +3.29]  |       7.812 | [-3.52, +21.48]  |
+| all          | 256 | bib3     |      8.319 |       32.422 |       460.938 |                       0.176 |                 0.000 |         2.673 | [-0.12, +5.53]  |      13.281 | [+3.12, +24.61]  |
+| cold (0-32)  | 111 | chat0    |      0.358 |        3.604 |       525.225 |                       0.027 |                 0.000 |       nan     | nan             |     nan     | nan              |
+| cold (0-32)  | 111 | chat3    |      0.276 |        4.505 |       526.126 |                       0.036 |                 0.000 |        -0.082 | [-0.66, +0.38]  |       0.901 | [-3.60, +5.41]   |
+| cold (0-32)  | 111 | list3    |      0.426 |        3.604 |       374.775 |                       0.018 |                 0.000 |         0.068 | [-0.67, +0.78]  |       0.000 | [-6.31, +7.21]   |
+| cold (0-32)  | 111 | bib0     |      0.706 |        6.306 |      1401.802 |                       0.036 |                 0.640 |         0.347 | [-0.20, +1.00]  |       2.703 | [-5.41, +12.61]  |
+| cold (0-32)  | 111 | bib3     |      0.532 |        4.505 |       536.036 |                       0.036 |                 0.000 |         0.174 | [-0.49, +0.86]  |       0.901 | [-2.70, +4.50]   |
+| mid (33-512) |  80 | chat0    |      2.458 |        8.750 |       650.000 |                       0.062 |                 0.000 |       nan     | nan             |     nan     | nan              |
+| mid (33-512) |  80 | chat3    |      1.429 |        5.000 |       520.000 |                       0.037 |                 0.000 |        -1.030 | [-2.66, +0.19]  |      -3.750 | [-8.75, +1.25]   |
+| mid (33-512) |  80 | list3    |      3.970 |       11.250 |       347.500 |                       0.100 |                 0.000 |         1.512 | [-1.17, +4.22]  |       2.500 | [-3.75, +8.75]   |
+| mid (33-512) |  80 | bib0     |      1.339 |        6.250 |      1267.500 |                       0.050 |                 0.600 |        -1.119 | [-4.75, +1.88]  |      -2.500 | [-13.75, +7.50]  |
+| mid (33-512) |  80 | bib3     |      5.252 |       16.250 |       500.000 |                       0.138 |                 0.000 |         2.794 | [-1.89, +7.70]  |       7.500 | [-3.75, +18.75]  |
+| hot (513+)   |  65 | chat0    |     18.597 |       58.462 |       426.154 |                       0.415 |                 0.000 |       nan     | nan             |     nan     | nan              |
+| hot (513+)   |  65 | chat3    |     22.420 |       64.615 |       461.538 |                       0.400 |                 0.000 |         3.823 | [+0.15, +8.16]  |       6.154 | [-13.85, +26.15] |
+| hot (513+)   |  65 | list3    |     26.934 |       69.231 |       180.000 |                       0.400 |                 0.000 |         8.337 | [+2.45, +14.84] |      10.769 | [-7.69, +30.77]  |
+| hot (513+)   |  65 | bib0     |     22.974 |       87.692 |       604.615 |                       0.354 |                 0.200 |         4.377 | [-3.59, +12.43] |      29.231 | [-9.23, +73.85]  |
+| hot (513+)   |  65 | bib3     |     25.390 |      100.000 |       284.615 |                       0.462 |                 0.000 |         6.793 | [-1.85, +16.07] |      41.538 | [+6.15, +81.54]  |
+
+## 2. Coverage of the true authors by 50 samples, per format
+
+Coverage@k: the probability that at least one of k samples names a given true author (unbiased
+estimator over the 50), averaged over true authors. Topic baseline: the same for the authors of the
+three most similar titles in the field, against this paper's samples. Net = true - baseline.
+
+| format   |   k |   tokens / paper |   true coverage |   topic baseline |   net |
+|:---------|----:|-----------------:|----------------:|-----------------:|------:|
+| chat0    |   1 |           32.621 |           0.041 |            0.000 | 0.040 |
+| chat0    |   5 |          171.953 |           0.090 |            0.002 | 0.088 |
+| chat0    |  10 |          343.418 |           0.123 |            0.004 | 0.118 |
+| chat0    |  20 |          682.707 |           0.165 |            0.008 | 0.158 |
+| chat0    |  50 |         1693.551 |           0.237 |            0.016 | 0.221 |
+| chat3    |   1 |           30.258 |           0.041 |            0.000 | 0.041 |
+| chat3    |   5 |          160.809 |           0.085 |            0.002 | 0.083 |
+| chat3    |  10 |          322.543 |           0.115 |            0.003 | 0.111 |
+| chat3    |  20 |          650.008 |           0.153 |            0.006 | 0.146 |
+| chat3    |  50 |         1612.598 |           0.222 |            0.014 | 0.208 |
+| list3    |   1 |           17.086 |           0.036 |            0.000 | 0.036 |
+| list3    |   5 |           86.508 |           0.068 |            0.001 | 0.067 |
+| list3    |  10 |          169.438 |           0.088 |            0.002 | 0.086 |
+| list3    |  20 |          340.863 |           0.115 |            0.004 | 0.112 |
+| list3    |  50 |          850.523 |           0.166 |            0.008 | 0.159 |
+| bib3     |   1 |           25.145 |           0.045 |            0.000 | 0.045 |
+| bib3     |   5 |          116.203 |           0.109 |            0.001 | 0.108 |
+| bib3     |  10 |          236.086 |           0.146 |            0.002 | 0.144 |
+| bib3     |  20 |          470.031 |           0.191 |            0.004 | 0.187 |
+| bib3     |  50 |         1175.461 |           0.264 |            0.009 | 0.254 |
+
+| format   |   names per answer |   distinct names in 50 samples |   tokens per sample |   unfinished (length) share |   samples with <NAME> |
+|:---------|-------------------:|-------------------------------:|--------------------:|----------------------------:|----------------------:|
+| chat0    |              5.524 |                        231.664 |              33.871 |                     nan     |                 0.000 |
+| chat3    |              5.284 |                        217.570 |              32.252 |                       0.075 |                 0.000 |
+| list3    |              2.911 |                        128.211 |              17.010 |                       0.005 |                 0.000 |
+| bib3     |              3.563 |                        151.988 |              23.509 |                       0.019 |                 0.001 |
+
+## 3. Selection per format (50 samples, count rule tuned on the subset's tune papers)
+
+Fast pool scoring (a kept name is true if it matches a true author at L1-L4).
+
+| format   | rule (tuned)      |   test papers |   recall % |   true / 100 |   false / 100 |   recall gain vs chat0 | CI             |
+|:---------|:------------------|--------------:|-----------:|-------------:|--------------:|-----------------------:|:---------------|
+| chat0    | count >= 16 of 50 |           177 |      6.923 |       18.079 |        14.689 |                nan     | nan            |
+| chat3    | count >= 16 of 50 |           177 |      6.180 |       16.949 |        28.814 |                 -0.743 | [-1.66, +0.03] |
+| list3    | count >= 21 of 50 |           177 |      6.106 |       14.689 |         5.085 |                 -0.817 | [-2.80, +0.98] |
+| bib3     | count >= 8 of 50  |           177 |      7.995 |       32.203 |        45.198 |                  1.071 | [-1.67, +4.05] |
+
+## 4. Pooling formats at a fixed budget (subset test papers)
+
+| samples                       | rule              |   true names in pool / true authors |   recall % |   true / 100 |   false / 100 |
+|:------------------------------|:------------------|------------------------------------:|-----------:|-------------:|--------------:|
+| 50 chat0                      | count >= 16 of 50 |                               0.244 |      6.923 |       18.079 |        14.689 |
+| 50 list3                      | count >= 21 of 50 |                               0.207 |      6.106 |       14.689 |         5.085 |
+| 25 chat0 + 25 list3           | count >= 13 of 50 |                               0.227 |      6.925 |       19.209 |        13.559 |
+| 25 chat0 + 25 bib3            | count >= 6 of 50  |                               0.260 |      8.658 |       39.548 |        89.831 |
+| 25 list3 + 25 bib3            | count >= 5 of 50  |                               0.243 |      8.760 |       37.853 |        68.362 |
+| 25 chat0 + 25 chat3           | count >= 11 of 50 |                               0.233 |      7.484 |       22.034 |        46.893 |
+| 16 chat0 + 16 list3 + 16 bib3 | count >= 5 of 48  |                               0.252 |      8.300 |       38.418 |        90.960 |
+
+## 5. The cue: given the true first author, how many co-authors does the model name?
+
+Papers with two or more authors. Co-authors = every true author but the first. Without a cue the
+share counts co-authors named anywhere in the answer.
+
+| answers                                |   papers |   co-authors named by the greedy answer |   co-authors named by any of 50 samples |
+|:---------------------------------------|---------:|----------------------------------------:|----------------------------------------:|
+| chat0, no cue                          |      199 |                                   0.048 |                                   0.230 |
+| list3, no cue                          |      199 |                                   0.057 |                                   0.162 |
+| list3, cued with the true first author |      199 |                                   0.124 |                                   0.247 |
+
+## 6. Anchors: answers started with the selector's top candidate
+
+Other authors = true authors other than the anchor; shares of them named by the greedy
+continuation and by any of the 50 sampled continuations, against 50 unanchored samples.
+
+| answers started with                   | top candidate is   |   papers |   other authors, greedy |   other authors, any of 50 |   same, 50 unanchored list3 samples |   distinct false names in 50 |   same, 50 unanchored chat0 samples |
+|:---------------------------------------|:-------------------|---------:|------------------------:|---------------------------:|------------------------------------:|-----------------------------:|------------------------------------:|
+| list3_anchor: selector's top candidate | a true author      |       28 |                   0.210 |                      0.437 |                               0.492 |                       96.679 |                             nan     |
+| list3_anchor: selector's top candidate | not an author      |      216 |                   0.013 |                      0.074 |                               0.109 |                       93.000 |                             nan     |
+| chat0_anchor: selector's top candidate | a true author      |       28 |                   0.238 |                      0.553 |                             nan     |                      231.821 |                               0.593 |
+| chat0_anchor: selector's top candidate | not an author      |      216 |                   0.022 |                      0.093 |                             nan     |                      177.495 |                               0.138 |
+
+**As a method, at 100 samples per paper (subset test papers):**
+
+| method (100 samples)                                          | rule               |   recall % |   true / 100 |   false / 100 |
+|:--------------------------------------------------------------|:-------------------|-----------:|-------------:|--------------:|
+| 100 chat0 samples (50 + 50)                                   | count >= 37 of 100 |      6.134 |       14.689 |        10.169 |
+| 50 chat0 + 50 chat0_anchor where p >= 0.0, else 50 more chat0 | count >= 16 of 100 |      8.695 |       31.073 |       154.237 |
+| 50 chat0 + 50 chat0_anchor where p >= 0.2, else 50 more chat0 | count >= 12 of 100 |      7.320 |       31.073 |       120.339 |
+| 50 chat0 + 50 chat0_anchor where p >= 0.3, else 50 more chat0 | count >= 37 of 100 |      5.565 |       13.559 |        12.994 |
+| 50 chat0 + 50 chat0_anchor where p >= 0.4, else 50 more chat0 | count >= 37 of 100 |      5.801 |       14.124 |        11.864 |
+| 50 chat0 + 50 list3_anchor where p >= 0.0, else 50 more chat0 | count >= 16 of 100 |      9.677 |       28.814 |       114.689 |
+| 50 chat0 + 50 list3_anchor where p >= 0.2, else 50 more chat0 | count >= 9 of 100  |      7.971 |       33.898 |       161.582 |
+| 50 chat0 + 50 list3_anchor where p >= 0.3, else 50 more chat0 | count >= 37 of 100 |      6.064 |       14.124 |        11.299 |
+| 50 chat0 + 50 list3_anchor where p >= 0.4, else 50 more chat0 | count >= 37 of 100 |      6.111 |       14.124 |        11.299 |
+
+## 7. The best selector (count + reverse check) on each format's samples
+
+Top-10 candidates of each format's 50 samples; a logistic regression on log count and the
+authors-to-title score, fitted per format on the subset's tune papers; keep names with p >= theta
+(tuned on tune); exact scoring on the subset's test papers. AUCs are over test candidates.
+
+| format   | rule (tuned)            |   test papers |   recall % |   true / 100 |   false / 100 |   AUC, reverse check alone |   AUC, count + reverse |   true among top-10 candidates |   recall gain vs chat0 | CI             |
+|:---------|:------------------------|--------------:|-----------:|-------------:|--------------:|---------------------------:|-----------------------:|-------------------------------:|-----------------------:|:---------------|
+| chat0    | p >= 0.35, top 1 always |           177 |      7.695 |       19.209 |        88.701 |                      0.690 |                  0.865 |                          0.047 |                nan     | nan            |
+| chat3    | p >= 0.05               |           177 |      6.962 |       30.508 |       194.350 |                      0.696 |                  0.877 |                          0.039 |                 -0.733 | [-2.62, +1.02] |
+| list3    | p >= 0.5, top 1 always  |           177 |      7.758 |       18.079 |        89.831 |                      0.676 |                  0.911 |                          0.038 |                  0.063 | [-1.35, +1.57] |
+
+done in 175s

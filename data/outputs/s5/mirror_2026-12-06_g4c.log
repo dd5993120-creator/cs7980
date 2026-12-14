@@ -1,0 +1,16 @@
+MIRROR: s5n_gemma4_bib3chat_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_gemma4_bib3chat_greedy/chunk_001.jsonl.gz
+MIRROR: s5n_gemma4_bib3chat_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_gemma4_bib3chat_greedy/chunk_003.jsonl.gz
+MIRROR: s5n_gemma4_bib3chat_greedy/chunk_004.jsonl.gz
+MIRROR: s5n_gemma4_fake_bib3chat_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_gemma4_fake_bib3chat_greedy/chunk_001.jsonl.gz
+MIRROR: s5n_gemma4_fake_bib3chat_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_gemma4_fake_bib3chat_greedy/chunk_003.jsonl.gz
+MIRROR: s5n_gemma4_fake_bib3chat_greedy/chunk_004.jsonl.gz
+MIRROR: s5n_gemma4_para_bib3chat_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_qwen32_bf16_bib3chat_greedy/chunk_000.jsonl.gz
+MIRROR: s5n_qwen32_bf16_bib3chat_greedy/chunk_001.jsonl.gz
+MIRROR: s5n_qwen32_bf16_bib3chat_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_qwen32_bf16_bib3chat_greedy/chunk_003.jsonl.gz
+MIRROR: s5n_qwen32_bf16_bib3chat_greedy/chunk_004.jsonl.gz

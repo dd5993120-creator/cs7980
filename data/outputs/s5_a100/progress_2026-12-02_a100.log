@@ -1,0 +1,21 @@
+06:17:23 remote_steps loaded
+06:17:23 session5_probe loaded
+06:17:47 offload: 40.0 GiB GPU, 81 GiB RAM available; 28 GiB of weights on the GPU, batches of at most 16384 tokens
+06:23:02 device map (modules per device): {'0': 28, 'cpu': 40}
+06:23:02 probe model loaded in 315s; 100852 records
+06:34:42 [probe] 6144/100852 records, 878 tok/s
+06:44:05 [probe] 12288/100852 records, 954 tok/s
+06:53:41 [probe] 18432/100852 records, 981 tok/s
+07:03:28 [probe] 24576/100852 records, 993 tok/s
+07:13:22 [probe] 30720/100852 records, 1,001 tok/s
+07:23:16 [probe] 36864/100852 records, 1,008 tok/s
+07:33:20 [probe] 43008/100852 records, 1,011 tok/s
+07:43:30 [probe] 49152/100852 records, 1,015 tok/s
+07:53:48 [probe] 55296/100852 records, 1,017 tok/s
+08:04:12 [probe] 61440/100852 records, 1,018 tok/s
+08:14:41 [probe] 67584/100852 records, 1,020 tok/s
+08:25:22 [probe] 73728/100852 records, 1,022 tok/s
+08:36:14 [probe] 79872/100852 records, 1,022 tok/s
+08:47:19 [probe] 86016/100852 records, 1,023 tok/s
+08:58:44 [probe] 92160/100852 records, 1,024 tok/s
+09:10:42 [probe] 98304/100852 records, 1,024 tok/s

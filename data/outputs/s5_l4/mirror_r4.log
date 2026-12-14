@@ -1,0 +1,32 @@
+19:11:15 [s5n_qwen38_int4_chat0_greedy] chunk 002: 2048 records, 32,262 tokens, 713s (45 tok/s)
+MIRROR: s5n_qwen38_int4_chat0_greedy/chunk_002.jsonl.gz
+19:22:32 [s5n_qwen38_int4_chat0_greedy] chunk 003: 2048 records, 31,057 tokens, 677s (46 tok/s)
+MIRROR: s5n_qwen38_int4_chat0_greedy/chunk_003.jsonl.gz
+19:27:32 [s5n_qwen38_int4_chat0_greedy] chunk 004: 913 records, 13,330 tokens, 300s (45 tok/s)
+19:27:32 qwen38_int4 chat0 greedy: 9105 in 3174s; e.g. 'Xiaohong Liu; Zidong Wang' | 'M. A. K. A. M. A. M.' | 'R. An; J. C. Fisher'
+MIRROR: s5n_qwen38_int4_chat0_greedy/chunk_004.jsonl.gz
+19:56:33 [s5n_qwen38_int4_bib3_greedy] chunk 000: 2048 records, 86,413 tokens, 1741s (50 tok/s)
+MIRROR: s5n_qwen38_int4_bib3_greedy/chunk_000.jsonl.gz
+20:23:37 [s5n_qwen38_int4_bib3_greedy] chunk 001: 2048 records, 80,464 tokens, 1624s (50 tok/s)
+MIRROR: s5n_qwen38_int4_bib3_greedy/chunk_001.jsonl.gz
+20:51:52 [s5n_qwen38_int4_bib3_greedy] chunk 002: 2048 records, 83,686 tokens, 1695s (49 tok/s)
+MIRROR: s5n_qwen38_int4_bib3_greedy/chunk_002.jsonl.gz
+MIRROR: s5n_qwen38_int4_bib3_greedy/chunk_003.jsonl.gz
+21:19:11 [s5n_qwen38_int4_bib3_greedy] chunk 003: 2048 records, 82,047 tokens, 1639s (50 tok/s)
+21:31:27 [s5n_qwen38_int4_bib3_greedy] chunk 004: 913 records, 36,617 tokens, 736s (50 tok/s)
+21:31:27 qwen38_int4 bib3 greedy: 9105 in 7435s; e.g. 'Zhong Liu; Shuoxing Li; Chengxi Zhang; Hui Gao; Shuqin Zhong' | 'K. Kikuchi; E. Fujimoto' | 'Q. Liu; W. Lu; Y. Li; X. Wang'
+21:31:27 qwen38_int4: no title variants in /content/outputs; variant answers skipped
+MIRROR: s5n_qwen38_int4_bib3_greedy/chunk_004.jsonl.gz
+22:06:18 [mc] chunk 000: 4096 items, 2090s
+MIRROR: s5n_qwen38_int4_mc_subset/chunk_000.jsonl.gz
+22:41:28 [mc] chunk 001: 4096 items, 2111s
+MIRROR: s5n_qwen38_int4_mc_subset/chunk_001.jsonl.gz
+23:15:59 [mc] chunk 002: 4084 items, 2070s
+23:15:59 s5n_qwen38_int4_mc_subset: per-question accuracy {'standard': 0.761, 'title_hidden': 0.324, 'title_swapped': 0.256}; >=3 of 4 orders {'standard': 0.72, 'title_hidden': 0.177, 'title_swapped': 0.162}; no letter in top-20 0; first texts ['A', 'C', 'B']
+23:15:59 qwen38_int4 subset MC (1023 papers) in 6271s
+23:15:59 meta {'model': 'RedHatAI/Qwen3.8-27B-INT4', 'precision': 'int4 weights (w4a16)', 'gpu_gib': 22.5, 'gpu_name': 'NVIDIA L4', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-23T23:15:59Z', 'session': '5-new-model', 'tag': 'qwen38_int4', 'parts_done': ['own', 'mc_subset'], 'gpu_memory_utilization': 0.92}
+23:15:59 S5 NEW qwen38_int4 PART DONE (own, mc_subset)
+23:16:12 remote_steps loaded
+23:16:12 packed /content/outputs_s5_l4.tar.gz (1.4 MB)
+23:16:12 S5 PIPELINE DONE
+MIRROR: s5n_qwen38_int4_mc_subset/chunk_002.jsonl.gz

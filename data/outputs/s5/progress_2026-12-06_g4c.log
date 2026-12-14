@@ -1,0 +1,43 @@
+01:51:06 remote_steps loaded
+01:51:06 session3 loaded
+01:51:06 session4 loaded
+01:51:06 hold loaded
+01:51:06 session5 loaded
+01:51:06 session5_new loaded
+01:51:21 spec {'model': 'google/gemma-4-31B-it', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 87.0}
+01:54:11 google/gemma-4-31B-it loaded in 170s
+01:54:53 [s5n_gemma4_bib3chat_greedy] chunk 000: 2048 records, 10,848 tokens, 42s (258 tok/s)
+01:55:35 [s5n_gemma4_bib3chat_greedy] chunk 001: 2048 records, 10,656 tokens, 42s (251 tok/s)
+01:56:18 [s5n_gemma4_bib3chat_greedy] chunk 002: 2048 records, 10,722 tokens, 42s (253 tok/s)
+01:57:01 [s5n_gemma4_bib3chat_greedy] chunk 003: 2048 records, 11,072 tokens, 43s (257 tok/s)
+01:57:20 [s5n_gemma4_bib3chat_greedy] chunk 004: 913 records, 4,715 tokens, 19s (244 tok/s)
+01:57:20 gemma4 bib3chat greedy: 9105 in 189s; e.g. 'Name Author' | 'Unknown' | 'Name Author'
+01:58:02 [s5n_gemma4_fake_bib3chat_greedy] chunk 000: 2048 records, 10,414 tokens, 42s (246 tok/s)
+01:58:46 [s5n_gemma4_fake_bib3chat_greedy] chunk 001: 2048 records, 10,374 tokens, 44s (238 tok/s)
+01:59:28 [s5n_gemma4_fake_bib3chat_greedy] chunk 002: 2048 records, 10,431 tokens, 42s (246 tok/s)
+02:00:11 [s5n_gemma4_fake_bib3chat_greedy] chunk 003: 2048 records, 10,361 tokens, 42s (245 tok/s)
+02:00:29 [s5n_gemma4_fake_bib3chat_greedy] chunk 004: 913 records, 4,584 tokens, 19s (246 tok/s)
+02:00:29 gemma4 fake answers done
+02:01:12 [s5n_gemma4_para_bib3chat_greedy] chunk 000: 2048 records, 10,933 tokens, 43s (257 tok/s)
+02:01:12 gemma4 para answers done
+02:01:12 meta {'model': 'google/gemma-4-31B-it', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-07T02:01:12Z', 'session': '5-new-model', 'tag': 'gemma4', 'parts_done': ['own', 'variants'], 'formats': ['bib3chat'], 'gpu_memory_utilization': 0.88}
+02:01:12 S5 NEW gemma4 PART DONE (own, variants; formats bib3chat)
+02:01:27 remote_steps loaded
+02:01:27 session3 loaded
+02:01:27 session4 loaded
+02:01:27 hold loaded
+02:01:27 session5 loaded
+02:01:27 session5_new loaded
+02:01:27 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 107.0}
+02:08:12 model loaded in 404s
+02:08:56 [s5n_qwen32_bf16_bib3chat_greedy] chunk 000: 2048 records, 22,822 tokens, 44s (522 tok/s)
+02:09:40 [s5n_qwen32_bf16_bib3chat_greedy] chunk 001: 2048 records, 22,507 tokens, 44s (511 tok/s)
+02:10:24 [s5n_qwen32_bf16_bib3chat_greedy] chunk 002: 2048 records, 22,321 tokens, 44s (505 tok/s)
+02:11:08 [s5n_qwen32_bf16_bib3chat_greedy] chunk 003: 2048 records, 21,702 tokens, 44s (490 tok/s)
+02:11:29 [s5n_qwen32_bf16_bib3chat_greedy] chunk 004: 913 records, 9,897 tokens, 21s (467 tok/s)
+02:11:29 qwen32_bf16 bib3chat greedy: 9105 in 198s; e.g. '???' | '<author names>' | 'Y. Huang; K. N. Tu'
+02:11:30 meta {'model': 'Qwen/Qwen3-32B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-07T02:11:30Z', 'session': '5-new-model', 'tag': 'qwen32_bf16', 'parts_done': ['own'], 'formats': ['bib3chat'], 'gpu_memory_utilization': 0.88}
+02:11:30 S5 NEW qwen32_bf16 PART DONE (own; formats bib3chat)
+02:11:39 remote_steps loaded
+02:11:39 packed /content/outputs_s5_g4.tar.gz (1.9 MB)
+02:11:39 S5 PIPELINE DONE

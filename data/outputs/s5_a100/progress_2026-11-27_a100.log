@@ -1,0 +1,54 @@
+03:08:47 remote_steps loaded
+03:08:47 session3 loaded
+03:08:47 session4 loaded
+03:08:47 hold loaded
+03:08:47 session5 loaded
+03:08:47 session5_new loaded
+03:09:14 spec {'model': 'RedHatAI/Qwen3-32B-FP8-dynamic', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.93, 'precision': 'fp8 weights (w8a16 on an A100)', 'max_model_len': 2048, 'gpu_gib': 40.0, 'enforce_eager': True, 'free_disk_gib': 107.1}
+03:12:25 RedHatAI/Qwen3-32B-FP8-dynamic loaded in 190s
+03:14:45 [mc] chunk 000: 4096 items, 139s
+03:17:07 [mc] chunk 001: 4096 items, 142s
+03:19:20 [mc] chunk 002: 4084 items, 133s
+03:19:20 s5n_qwen32_fp8_mc_subset: per-question accuracy {'standard': 0.785, 'title_hidden': 0.346, 'title_swapped': 0.259}; >=3 of 4 orders {'standard': 0.732, 'title_hidden': 0.224, 'title_swapped': 0.145}; no letter in top-20 0; first texts ['A', 'B', 'C']
+03:19:20 qwen32_fp8 subset MC (1023 papers) in 414s
+03:21:42 [mc] chunk 000: 4092 items, 142s
+03:21:42 s5n_qwen32_fp8_mc_fake: per-question accuracy {'title_fake': 0.709}; >=3 of 4 orders {'title_fake': 0.637}; no letter in top-20 0; first texts ['A', 'B', 'C']
+03:21:42 meta {'model': 'RedHatAI/Qwen3-32B-FP8-dynamic', 'precision': 'fp8 weights (w8a16 on an A100)', 'gpu_gib': 40.0, 'gpu_name': 'NVIDIA A100-SXM4-40GB', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-28T03:21:42Z', 'session': '5-new-model', 'tag': 'qwen32_fp8', 'parts_done': ['mc_subset', 'mc_fake_subset'], 'gpu_memory_utilization': 0.93}
+03:21:42 S5 NEW qwen32_fp8 PART DONE (mc_subset, mc_fake_subset)
+03:23:09 [s5n_qwen32_fp8_chat0_greedy] chunk 000: 2048 records, 70,844 tokens, 87s (817 tok/s)
+03:24:33 [s5n_qwen32_fp8_chat0_greedy] chunk 001: 2048 records, 67,993 tokens, 85s (805 tok/s)
+03:25:59 [s5n_qwen32_fp8_chat0_greedy] chunk 002: 2048 records, 69,262 tokens, 86s (806 tok/s)
+03:27:24 [s5n_qwen32_fp8_chat0_greedy] chunk 003: 2048 records, 67,633 tokens, 85s (794 tok/s)
+03:28:04 [s5n_qwen32_fp8_chat0_greedy] chunk 004: 913 records, 28,088 tokens, 40s (708 tok/s)
+03:28:04 qwen32_fp8 chat0 greedy: 9105 in 382s; e.g. 'Lijian Li; Dan Zhang; James Lam; Huijun Gao' | 'Yoshinori Iwasaki; Masahide Takahashi; Tetsuya Naka; Tetsuo Nishida; Tetsuo Kiku' | 'James W. McCallum; John H. Lau'
+03:29:27 [s5n_qwen32_fp8_bib3_greedy] chunk 000: 2048 records, 68,215 tokens, 83s (820 tok/s)
+03:30:47 [s5n_qwen32_fp8_bib3_greedy] chunk 001: 2048 records, 64,049 tokens, 80s (800 tok/s)
+03:32:09 [s5n_qwen32_fp8_bib3_greedy] chunk 002: 2048 records, 65,537 tokens, 81s (804 tok/s)
+03:33:30 [s5n_qwen32_fp8_bib3_greedy] chunk 003: 2048 records, 64,639 tokens, 81s (797 tok/s)
+03:34:08 [s5n_qwen32_fp8_bib3_greedy] chunk 004: 913 records, 29,408 tokens, 38s (769 tok/s)
+03:34:08 qwen32_fp8 bib3 greedy: 9105 in 364s; e.g. 'Yuechao Ma; Chenghui Wang; Guoshan Zhang' | 'Daigo Kawashima; Masahiro Kato; Tetsuya Kato; Masahiro Kato; Tetsuya Kato; Masah' | 'C. Chen; C. K. Lee; K. N. Tu'
+03:35:26 [s5n_qwen32_fp8_fake_bib3_greedy] chunk 000: 2048 records, 60,006 tokens, 77s (778 tok/s)
+03:36:41 [s5n_qwen32_fp8_fake_bib3_greedy] chunk 001: 2048 records, 56,909 tokens, 76s (750 tok/s)
+03:37:58 [s5n_qwen32_fp8_fake_bib3_greedy] chunk 002: 2048 records, 58,021 tokens, 77s (757 tok/s)
+03:39:14 [s5n_qwen32_fp8_fake_bib3_greedy] chunk 003: 2048 records, 56,882 tokens, 76s (751 tok/s)
+03:39:50 [s5n_qwen32_fp8_fake_bib3_greedy] chunk 004: 913 records, 24,523 tokens, 36s (682 tok/s)
+03:41:15 [s5n_qwen32_fp8_fake_chat0_greedy] chunk 000: 2048 records, 68,528 tokens, 85s (807 tok/s)
+03:42:39 [s5n_qwen32_fp8_fake_chat0_greedy] chunk 001: 2048 records, 68,450 tokens, 84s (810 tok/s)
+03:44:05 [s5n_qwen32_fp8_fake_chat0_greedy] chunk 002: 2048 records, 69,271 tokens, 85s (811 tok/s)
+03:45:29 [s5n_qwen32_fp8_fake_chat0_greedy] chunk 003: 2048 records, 67,750 tokens, 85s (802 tok/s)
+03:46:10 [s5n_qwen32_fp8_fake_chat0_greedy] chunk 004: 913 records, 30,797 tokens, 41s (759 tok/s)
+03:46:10 qwen32_fp8 fake answers done
+03:47:31 [s5n_qwen32_fp8_para_bib3_greedy] chunk 000: 2048 records, 66,157 tokens, 81s (813 tok/s)
+03:48:59 [s5n_qwen32_fp8_para_chat0_greedy] chunk 000: 2048 records, 71,965 tokens, 88s (821 tok/s)
+03:48:59 qwen32_fp8 para answers done
+03:48:59 meta {'model': 'RedHatAI/Qwen3-32B-FP8-dynamic', 'precision': 'fp8 weights (w8a16 on an A100)', 'gpu_gib': 40.0, 'gpu_name': 'NVIDIA A100-SXM4-40GB', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-28T03:48:59Z', 'session': '5-new-model', 'tag': 'qwen32_fp8', 'parts_done': ['own', 'variants'], 'gpu_memory_utilization': 0.93}
+03:48:59 S5 NEW qwen32_fp8 PART DONE (own, variants)
+03:49:36 remote_steps loaded
+03:49:36 session5_probe loaded
+03:49:46 offload: 40.0 GiB GPU, 81 GiB RAM available; 28 GiB of weights on the GPU, batches of at most 16384 tokens
+03:54:53 device map (modules per device): {'0': 28, 'cpu': 40}
+03:54:53 probe model loaded in 308s; 100852 records
+04:06:28 [probe] 6144/100852 records, 885 tok/s
+04:15:51 [probe] 12288/100852 records, 959 tok/s
+04:25:27 [probe] 18432/100852 records, 985 tok/s
+04:35:15 [probe] 24576/100852 records, 996 tok/s

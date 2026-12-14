@@ -1,0 +1,4 @@
+answers,papers,co-authors named by the greedy answer,co-authors named by any of 50 samples
+"chat0, no cue",832,0.06299868772983652,0.24743336199933008
+"list3, no cue",832,0.06808018036984384,0.19962436060460703
+"list3, cued with the true first author",832,0.15155673805063913,0.3102820456115604

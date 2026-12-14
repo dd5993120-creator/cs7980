@@ -1,0 +1,28 @@
+09:40:32 remote_steps loaded
+09:40:32 session3 loaded
+09:40:32 session4 loaded
+09:40:32 hold loaded
+09:40:32 session5 loaded
+09:40:32 session5_new loaded
+09:40:46 spec {'model': 'google/gemma-4-31B', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 87.0}
+09:43:32 google/gemma-4-31B loaded in 166s
+09:43:33 bos check (bib3): BOS id 2, first ids [2, 236940, 9692], BOS count 1, 190 prompt tokens
+09:44:10 [s5n_gemma4base_bib3_greedy] chunk 000: 2048 records, 61,490 tokens, 36s (1,690 tok/s)
+09:44:45 [s5n_gemma4base_bib3_greedy] chunk 001: 2048 records, 60,027 tokens, 36s (1,689 tok/s)
+09:45:21 [s5n_gemma4base_bib3_greedy] chunk 002: 2048 records, 61,203 tokens, 36s (1,688 tok/s)
+09:45:58 [s5n_gemma4base_bib3_greedy] chunk 003: 2048 records, 60,275 tokens, 36s (1,664 tok/s)
+09:46:15 [s5n_gemma4base_bib3_greedy] chunk 004: 913 records, 26,944 tokens, 17s (1,564 tok/s)
+09:46:15 gemma4base bib3 greedy: 9105 in 162s; e.g. 'Hong Li; Xiaohui Zhang; Hak-Keung Lam' | 'Masahiro Kikuchi; Masahiro Fujimoto' | 'C A Handwerker'
+09:46:49 [s5n_gemma4base_fake_bib3_greedy] chunk 000: 2048 records, 54,643 tokens, 34s (1,600 tok/s)
+09:47:23 [s5n_gemma4base_fake_bib3_greedy] chunk 001: 2048 records, 53,909 tokens, 34s (1,590 tok/s)
+09:47:57 [s5n_gemma4base_fake_bib3_greedy] chunk 002: 2048 records, 52,574 tokens, 34s (1,566 tok/s)
+09:48:30 [s5n_gemma4base_fake_bib3_greedy] chunk 003: 2048 records, 53,827 tokens, 34s (1,593 tok/s)
+09:48:46 [s5n_gemma4base_fake_bib3_greedy] chunk 004: 913 records, 22,650 tokens, 16s (1,410 tok/s)
+09:48:46 gemma4base fake answers done
+09:49:22 [s5n_gemma4base_para_bib3_greedy] chunk 000: 2048 records, 59,821 tokens, 36s (1,668 tok/s)
+09:49:22 gemma4base para answers done
+09:49:23 meta {'model': 'google/gemma-4-31B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-07T09:49:23Z', 'session': '5-new-model', 'tag': 'gemma4base', 'parts_done': ['own', 'variants'], 'formats': ['bib3'], 'gpu_memory_utilization': 0.88}
+09:49:23 S5 NEW gemma4base PART DONE (own, variants; formats bib3)
+09:49:37 remote_steps loaded
+09:49:37 packed /content/outputs_s5_g4.tar.gz (2.1 MB)
+09:49:37 S5 PIPELINE DONE

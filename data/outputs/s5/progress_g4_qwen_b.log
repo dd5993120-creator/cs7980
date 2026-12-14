@@ -1,0 +1,58 @@
+23:26:49 remote_steps loaded
+23:26:49 session3 loaded
+23:26:49 session4 loaded
+23:26:49 hold loaded
+23:26:49 session5 loaded
+23:26:49 session5_new loaded
+23:26:49 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 87.0}
+23:30:55 model loaded in 246s
+23:32:45 [s5_bib3f_samples] chunk 000: 512 records, 196,821 tokens, 110s (1,784 tok/s)
+23:34:34 [s5_bib3f_samples] chunk 001: 512 records, 196,676 tokens, 109s (1,812 tok/s)
+23:36:24 [s5_bib3f_samples] chunk 002: 512 records, 195,277 tokens, 110s (1,773 tok/s)
+23:38:12 [s5_bib3f_samples] chunk 003: 512 records, 195,319 tokens, 109s (1,798 tok/s)
+23:40:03 [s5_bib3f_samples] chunk 004: 512 records, 194,417 tokens, 110s (1,765 tok/s)
+23:41:52 [s5_bib3f_samples] chunk 005: 512 records, 196,196 tokens, 109s (1,799 tok/s)
+23:43:39 [s5_bib3f_samples] chunk 006: 512 records, 194,523 tokens, 108s (1,809 tok/s)
+23:45:30 [s5_bib3f_samples] chunk 007: 512 records, 196,648 tokens, 111s (1,774 tok/s)
+23:47:20 [s5_bib3f_samples] chunk 008: 512 records, 196,371 tokens, 110s (1,789 tok/s)
+23:49:09 [s5_bib3f_samples] chunk 009: 512 records, 195,408 tokens, 109s (1,792 tok/s)
+23:50:59 [s5_bib3f_samples] chunk 010: 512 records, 195,641 tokens, 110s (1,774 tok/s)
+23:52:50 [s5_bib3f_samples] chunk 011: 512 records, 195,065 tokens, 110s (1,767 tok/s)
+23:54:37 [s5_bib3f_samples] chunk 012: 512 records, 195,903 tokens, 107s (1,828 tok/s)
+23:56:26 [s5_bib3f_samples] chunk 013: 512 records, 194,959 tokens, 109s (1,789 tok/s)
+23:58:13 [s5_bib3f_samples] chunk 014: 512 records, 194,961 tokens, 108s (1,811 tok/s)
+00:00:02 [s5_bib3f_samples] chunk 015: 512 records, 195,050 tokens, 109s (1,792 tok/s)
+00:01:51 [s5_bib3f_samples] chunk 016: 512 records, 196,151 tokens, 108s (1,809 tok/s)
+00:03:16 [s5_bib3f_samples] chunk 017: 401 records, 152,459 tokens, 85s (1,790 tok/s)
+00:03:16 first-author samples: 9105 papers in 1941s
+00:03:36 first-author pools of 9105 papers: top candidate a true author 9.0%, the true first author 6.3%; a true author among the top 3 13.8%
+00:05:42 [score] chunk 000: 20000 records, 678,720 prompt tokens, 125s
+00:07:45 [score] chunk 001: 20000 records, 668,457 prompt tokens, 123s
+00:09:49 [score] chunk 002: 20000 records, 675,151 prompt tokens, 124s
+00:11:54 [score] chunk 003: 20000 records, 676,715 prompt tokens, 125s
+00:13:49 [score] chunk 004: 18746 records, 626,945 prompt tokens, 115s
+00:13:49 first-author scores: 98746 records in 612s
+00:14:44 [s5_cont_greedy] chunk 000: 4096 records, 105,471 tokens, 52s (2,038 tok/s)
+00:15:35 [s5_cont_greedy] chunk 001: 4096 records, 104,573 tokens, 51s (2,042 tok/s)
+00:16:26 [s5_cont_greedy] chunk 002: 4096 records, 101,233 tokens, 51s (2,000 tok/s)
+00:17:16 [s5_cont_greedy] chunk 003: 4096 records, 101,401 tokens, 50s (2,031 tok/s)
+00:18:07 [s5_cont_greedy] chunk 004: 4096 records, 102,742 tokens, 51s (2,010 tok/s)
+00:18:57 [s5_cont_greedy] chunk 005: 4096 records, 101,776 tokens, 50s (2,024 tok/s)
+00:19:49 [s5_cont_greedy] chunk 006: 4096 records, 102,560 tokens, 51s (1,997 tok/s)
+00:20:38 [s5_cont_greedy] chunk 007: 4096 records, 99,359 tokens, 49s (2,010 tok/s)
+00:21:21 [s5_cont_greedy] chunk 008: 3574 records, 88,247 tokens, 43s (2,046 tok/s)
+00:21:21 continuations: 36342 records in 449s
+00:21:21 S5 QWEN B DONE
+00:21:40 remote_steps loaded
+00:21:40 session3 loaded
+00:21:40 session4 loaded
+00:21:40 hold loaded
+00:21:40 session5 loaded
+00:21:40 session5_new loaded
+00:21:40 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 106.9}
+00:27:30 model loaded in 350s
+00:31:30 variants fake: 9108 titles in 240s; empty 0
+00:31:30 [fake] 'Adaptive observer design for singular Markovian jump systems with time-varying delays and parameter uncertainties'
+00:31:30 [fake] 'Kikuchi-Fujimoto Disease as a Precursor to Autoimmune Manifestations in Patients with a History of Severe Drug Rash'
+00:31:30 [fake] 'Development of High-Reliability Tin-Silver Alloys for Solder Joint Applications'
+00:31:30 [fake] 'Probing extra spatial dimensions through cosmic ray anomalies and gravitational wave signatures'

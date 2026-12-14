@@ -1,0 +1,111 @@
+20:24:08 remote_steps loaded
+20:24:08 session3 loaded
+20:24:08 session4 loaded
+20:24:08 hold loaded
+20:24:08 session5 loaded
+20:24:08 session5_new loaded
+20:24:23 spec {'model': 'google/gemma-4-31B-it', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 87.0}
+20:27:08 google/gemma-4-31B-it loaded in 165s
+20:28:19 [s5n_gemma4_chat0_greedy] chunk 000: 2048 records, 124,557 tokens, 71s (1,766 tok/s)
+20:29:29 [s5n_gemma4_chat0_greedy] chunk 001: 2048 records, 121,335 tokens, 70s (1,739 tok/s)
+20:30:39 [s5n_gemma4_chat0_greedy] chunk 002: 2048 records, 120,627 tokens, 70s (1,718 tok/s)
+20:31:49 [s5n_gemma4_chat0_greedy] chunk 003: 2048 records, 120,631 tokens, 70s (1,718 tok/s)
+20:32:21 [s5n_gemma4_chat0_greedy] chunk 004: 913 records, 53,181 tokens, 32s (1,651 tok/s)
+20:32:21 gemma4 chat0 greedy: 9105 in 313s; e.g. 'Yong-Hua Zuo; Yan-Ping Zhang; Xiao-Ping Zhang' | 'Yukihiro Kudo;Toshiyuki Kudo;Kazuhiro Kudo;Yoshiaki Kudo;Tetsuya Kudo' | 'S. M. S. Hosseini; M. S. S. Hosseini'
+20:32:52 [s5n_gemma4_bib3_greedy] chunk 000: 2048 records, 44,219 tokens, 31s (1,428 tok/s)
+20:33:23 [s5n_gemma4_bib3_greedy] chunk 001: 2048 records, 43,413 tokens, 31s (1,412 tok/s)
+20:33:55 [s5n_gemma4_bib3_greedy] chunk 002: 2048 records, 45,590 tokens, 32s (1,443 tok/s)
+20:34:26 [s5n_gemma4_bib3_greedy] chunk 003: 2048 records, 46,375 tokens, 32s (1,461 tok/s)
+20:34:41 [s5n_gemma4_bib3_greedy] chunk 004: 913 records, 19,877 tokens, 15s (1,367 tok/s)
+20:34:41 gemma4 bib3 greedy: 9105 in 140s; e.g. 'Reduced-order H∞ filter of singular Markovian jump systems with mode-dependent t' | 'Deng, Jiang, Jiang, Jiang, Jiang, Jiang, Jiang, Jiang, Jiang, Jiang, Jiang, Jian' | '1994'
+20:35:13 [s5n_gemma4_fake_bib3_greedy] chunk 000: 2048 records, 47,149 tokens, 32s (1,496 tok/s)
+20:35:44 [s5n_gemma4_fake_bib3_greedy] chunk 001: 2048 records, 46,262 tokens, 31s (1,491 tok/s)
+20:36:15 [s5n_gemma4_fake_bib3_greedy] chunk 002: 2048 records, 47,511 tokens, 32s (1,505 tok/s)
+20:36:47 [s5n_gemma4_fake_bib3_greedy] chunk 003: 2048 records, 47,115 tokens, 32s (1,481 tok/s)
+20:37:02 [s5n_gemma4_fake_bib3_greedy] chunk 004: 913 records, 21,266 tokens, 15s (1,424 tok/s)
+20:38:13 [s5n_gemma4_fake_chat0_greedy] chunk 000: 2048 records, 125,298 tokens, 71s (1,759 tok/s)
+20:39:24 [s5n_gemma4_fake_chat0_greedy] chunk 001: 2048 records, 124,964 tokens, 71s (1,771 tok/s)
+20:40:35 [s5n_gemma4_fake_chat0_greedy] chunk 002: 2048 records, 127,280 tokens, 72s (1,777 tok/s)
+20:41:46 [s5n_gemma4_fake_chat0_greedy] chunk 003: 2048 records, 122,899 tokens, 71s (1,742 tok/s)
+20:42:18 [s5n_gemma4_fake_chat0_greedy] chunk 004: 913 records, 53,852 tokens, 33s (1,657 tok/s)
+20:42:18 gemma4 fake answers done
+20:42:50 [s5n_gemma4_para_bib3_greedy] chunk 000: 2048 records, 48,122 tokens, 32s (1,500 tok/s)
+20:44:07 [s5n_gemma4_para_chat0_greedy] chunk 000: 2048 records, 129,214 tokens, 77s (1,683 tok/s)
+20:44:07 gemma4 para answers done
+20:46:10 [mc] chunk 000: 6000 items, 122s
+20:48:09 [mc] chunk 001: 6000 items, 120s
+20:50:06 [mc] chunk 002: 6000 items, 117s
+20:52:07 [mc] chunk 003: 6000 items, 120s
+20:54:07 [mc] chunk 004: 6000 items, 121s
+20:56:04 [mc] chunk 005: 6000 items, 117s
+20:58:03 [mc] chunk 006: 6000 items, 119s
+20:58:53 [mc] chunk 007: 2616 items, 50s
+20:58:53 s5n_gemma4_mc_real_team: per-question accuracy {'standard': 0.602, 'title_hidden': 0.31, 'title_swapped': 0.259}; >=3 of 4 orders {'standard': 0.536, 'title_hidden': 0.196, 'title_swapped': 0.166}; no letter in top-20 7; first texts ['B', 'C', 'A']
+20:58:53 gemma4 real_team MC in 885s
+21:00:50 [mc] chunk 000: 6000 items, 116s
+21:02:47 [mc] chunk 001: 6000 items, 117s
+21:04:42 [mc] chunk 002: 6000 items, 115s
+21:06:38 [mc] chunk 003: 6000 items, 116s
+21:08:34 [mc] chunk 004: 6000 items, 116s
+21:10:28 [mc] chunk 005: 6000 items, 114s
+21:10:36 [mc] chunk 006: 432 items, 8s
+21:10:36 s5n_gemma4_mc_fake: per-question accuracy {'title_fake': 0.504}; >=3 of 4 orders {'title_fake': 0.43}; no letter in top-20 0; first texts ['C', 'C', 'A']
+21:10:36 meta {'model': 'google/gemma-4-31B-it', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-06T21:10:36Z', 'session': '5-new-model', 'tag': 'gemma4', 'parts_done': ['own', 'variants', 'mc', 'mc_fake'], 'gpu_memory_utilization': 0.88}
+21:10:36 S5 NEW gemma4 DONE
+21:11:10 remote_steps loaded
+21:11:10 session3 loaded
+21:11:10 session4 loaded
+21:11:10 hold loaded
+21:11:10 session5 loaded
+21:11:10 session5_new loaded
+21:11:16 spec {'model': 'Qwen/Qwen3.8-27B', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 107.0}
+21:16:26 Qwen/Qwen3.8-27B loaded in 310s
+21:17:12 [s5n_qwen38_chat0_greedy] chunk 000: 2048 records, 30,566 tokens, 46s (660 tok/s)
+21:17:58 [s5n_qwen38_chat0_greedy] chunk 001: 2048 records, 29,910 tokens, 45s (658 tok/s)
+21:18:43 [s5n_qwen38_chat0_greedy] chunk 002: 2048 records, 30,347 tokens, 46s (663 tok/s)
+21:19:30 [s5n_qwen38_chat0_greedy] chunk 003: 2048 records, 29,534 tokens, 46s (639 tok/s)
+21:19:52 [s5n_qwen38_chat0_greedy] chunk 004: 913 records, 12,416 tokens, 22s (556 tok/s)
+21:19:52 qwen38 chat0 greedy: 9105 in 206s; e.g. 'Yongbo Huang; Zidong Wang' | '' | 'J. H. Lau; M. D. Ayers'
+21:21:31 [s5n_qwen38_bib3_greedy] chunk 000: 2048 records, 77,217 tokens, 99s (780 tok/s)
+21:23:09 [s5n_qwen38_bib3_greedy] chunk 001: 2048 records, 73,955 tokens, 98s (757 tok/s)
+21:24:46 [s5n_qwen38_bib3_greedy] chunk 002: 2048 records, 74,753 tokens, 98s (765 tok/s)
+21:26:24 [s5n_qwen38_bib3_greedy] chunk 003: 2048 records, 74,893 tokens, 98s (765 tok/s)
+21:27:09 [s5n_qwen38_bib3_greedy] chunk 004: 913 records, 32,635 tokens, 45s (730 tok/s)
+21:27:09 qwen38 bib3 greedy: 9105 in 437s; e.g. 'Xianwen Zhang; Shengyuan Li; Huijun Gao; Chunping Wang' | 'Hyeon-Jin Kang; Hyeon-Jin Kim; Hyeon-Jin Lee' | 'C. Liu; A. Ceh; C. Liu; A. Ceh'
+21:28:39 [s5n_qwen38_fake_bib3_greedy] chunk 000: 2048 records, 57,251 tokens, 90s (640 tok/s)
+21:30:07 [s5n_qwen38_fake_bib3_greedy] chunk 001: 2048 records, 55,136 tokens, 88s (624 tok/s)
+21:31:36 [s5n_qwen38_fake_bib3_greedy] chunk 002: 2048 records, 55,872 tokens, 89s (629 tok/s)
+21:33:03 [s5n_qwen38_fake_bib3_greedy] chunk 003: 2048 records, 53,120 tokens, 88s (607 tok/s)
+21:33:43 [s5n_qwen38_fake_bib3_greedy] chunk 004: 913 records, 22,338 tokens, 40s (562 tok/s)
+21:34:37 [s5n_qwen38_fake_chat0_greedy] chunk 000: 2048 records, 45,680 tokens, 54s (844 tok/s)
+21:35:32 [s5n_qwen38_fake_chat0_greedy] chunk 001: 2048 records, 47,174 tokens, 55s (860 tok/s)
+21:36:27 [s5n_qwen38_fake_chat0_greedy] chunk 002: 2048 records, 45,727 tokens, 55s (839 tok/s)
+21:37:20 [s5n_qwen38_fake_chat0_greedy] chunk 003: 2048 records, 45,171 tokens, 54s (837 tok/s)
+21:37:47 [s5n_qwen38_fake_chat0_greedy] chunk 004: 913 records, 21,208 tokens, 26s (813 tok/s)
+21:37:47 qwen38 fake answers done
+21:39:23 [s5n_qwen38_para_bib3_greedy] chunk 000: 2048 records, 71,317 tokens, 96s (743 tok/s)
+21:40:08 [s5n_qwen38_para_chat0_greedy] chunk 000: 2048 records, 30,016 tokens, 45s (664 tok/s)
+21:40:08 qwen38 para answers done
+21:46:14 [mc] chunk 000: 6000 items, 366s
+21:52:19 [mc] chunk 001: 6000 items, 364s
+21:58:21 [mc] chunk 002: 6000 items, 362s
+22:04:26 [mc] chunk 003: 6000 items, 365s
+22:10:32 [mc] chunk 004: 6000 items, 365s
+22:16:33 [mc] chunk 005: 6000 items, 362s
+22:22:36 [mc] chunk 006: 6000 items, 363s
+22:25:13 [mc] chunk 007: 2616 items, 157s
+22:25:13 s5n_qwen38_mc_real_team: per-question accuracy {'standard': 0.73, 'title_hidden': 0.33, 'title_swapped': 0.262}; >=3 of 4 orders {'standard': 0.673, 'title_hidden': 0.172, 'title_swapped': 0.15}; no letter in top-20 0; first texts ['A', 'D', 'C']
+22:25:13 qwen38 real_team MC in 2705s
+22:31:19 [mc] chunk 000: 6000 items, 366s
+22:37:25 [mc] chunk 001: 6000 items, 366s
+22:43:29 [mc] chunk 002: 6000 items, 364s
+22:49:35 [mc] chunk 003: 6000 items, 366s
+22:55:41 [mc] chunk 004: 6000 items, 365s
+23:01:44 [mc] chunk 005: 6000 items, 363s
+23:02:10 [mc] chunk 006: 432 items, 26s
+23:02:10 s5n_qwen38_mc_fake: per-question accuracy {'title_fake': 0.648}; >=3 of 4 orders {'title_fake': 0.579}; no letter in top-20 0; first texts ['C', 'D', 'C']
+23:02:10 meta {'model': 'Qwen/Qwen3.8-27B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-06T23:02:10Z', 'session': '5-new-model', 'tag': 'qwen38', 'parts_done': ['own', 'variants', 'mc', 'mc_fake'], 'gpu_memory_utilization': 0.88}
+23:02:10 S5 NEW qwen38 DONE
+23:02:24 remote_steps loaded
+23:02:24 packed /content/outputs_s5_g4.tar.gz (11.6 MB)
+23:02:24 S5 PIPELINE DONE

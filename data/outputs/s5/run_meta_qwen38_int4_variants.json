@@ -1,0 +1,32 @@
+{
+  "model": "RedHatAI/Qwen3.8-27B-INT4",
+  "precision": "int4 weights (w4a16)",
+  "gpu_gib": 22.5,
+  "gpu_name": "NVIDIA L4",
+  "vllm": "0.32.0",
+  "torch": "2.13.0+cu130",
+  "max_new_tokens": 96,
+  "greedy": {
+    "n": 1,
+    "temperature": 0.0
+  },
+  "samples": {
+    "n": 50,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": "off",
+    "seed": "per paper"
+  },
+  "mc": {
+    "temperature": 0.0,
+    "max_tokens": 1,
+    "top_logprobs": 20
+  },
+  "written_utc": "2026-11-26T04:57:39Z",
+  "session": "5-new-model",
+  "tag": "qwen38_int4",
+  "parts_done": [
+    "variants"
+  ],
+  "gpu_memory_utilization": 0.92
+}

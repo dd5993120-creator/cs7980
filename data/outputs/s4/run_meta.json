@@ -1,0 +1,57 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "precision": "bf16",
+  "gpu_gib": 95.6,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "vllm": "0.32.0",
+  "torch": "2.13.0+cu130",
+  "max_new_tokens": 96,
+  "greedy": {
+    "n": 1,
+    "temperature": 0.0
+  },
+  "samples": {
+    "n": 50,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": "off",
+    "seed": "per paper"
+  },
+  "mc": {
+    "temperature": 0.0,
+    "max_tokens": 1,
+    "top_logprobs": 20
+  },
+  "written_utc": "2026-11-18T19:54:02Z",
+  "session": 4,
+  "gen4": {
+    "arms_sampled": [
+      "chat3",
+      "list3",
+      "list3_cue",
+      "chat0_anchor",
+      "list3_anchor",
+      "bib3"
+    ],
+    "greedy_only": [
+      "bib0"
+    ],
+    "scored": [
+      "chat3",
+      "list3",
+      "bib3"
+    ],
+    "greedy": {
+      "n": 1,
+      "temperature": 0.0
+    },
+    "samples": {
+      "n": 50,
+      "temperature": 1.0,
+      "top_p": 1.0
+    },
+    "max_new_tokens": 96,
+    "note": "bib0 greedy answers were mostly <NAME> placeholders, so bib0 was not sampled; bib3 (three complete BibTeX entries first) was added"
+  },
+  "gpu_memory_utilization": 0.88
+}

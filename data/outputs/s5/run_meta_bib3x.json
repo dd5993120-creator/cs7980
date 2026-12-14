@@ -1,0 +1,46 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "precision": "bf16",
+  "gpu_gib": 95.6,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "vllm": "0.32.0",
+  "torch": "2.13.0+cu130",
+  "max_new_tokens": 96,
+  "greedy": {
+    "n": 1,
+    "temperature": 0.0
+  },
+  "samples": {
+    "n": 50,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": "off",
+    "seed": "per paper"
+  },
+  "mc": {
+    "temperature": 0.0,
+    "max_tokens": 1,
+    "top_logprobs": 20
+  },
+  "written_utc": "2026-12-06T23:50:31Z",
+  "session": "5-bib3x",
+  "formats": {
+    "bib3x0": "bib3 (the original examples)",
+    "bib3x1": [
+      "a2bdde6772b13a5c41ae5952246591634663459c",
+      "259675a6630080b19729ce1b553ce43bf1a741b3",
+      "4177ec52d1b80ed57f2e72b0f9a42365f1a8598d"
+    ],
+    "bib3x2": [
+      "e9cb3cf674fc1b84d1fb0b41bd3838becdc06265",
+      "a93a20b08a512bd199e16c8dae80f6251e4e6acb",
+      "be6384521d3490bdcf904cee408b71acf8c7d6b9"
+    ],
+    "bib3x3": [
+      "a53bc4ad669436ae4e3e25491f6409099ce96d0f",
+      "99d40be5b242875c8330d57a8356275b692a3728",
+      "5c05e4f31a4b6f8d4f798fbaaacb2653ad2d3f3f"
+    ]
+  },
+  "gpu_memory_utilization": 0.88
+}

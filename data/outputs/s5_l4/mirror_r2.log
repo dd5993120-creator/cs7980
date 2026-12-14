@@ -1,0 +1,228 @@
+18:26:46 text-only limits refused (OutOfMemoryError: CUDA out of memory. Tried to allocate 24.50 GiB. GPU 0 has a total capacity of 22.03 GiB of which 3.73 GiB is free. Including non-PyTorch memory, this process has 18.30 GiB memory in use. Of the alloc); loading with defaults
+18:27:08 ERROR in load_new:
+Traceback (most recent call last):
+  File "/content/job_qwen38_int4.py", line 733, in load_new
+    llm = LLM(**kw, limit_mm_per_prompt={"image": 0, "video": 0})
+  File "/usr/local/lib/python3.13/dist-packages/vllm/entrypoints/llm.py", line 342, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        engine_args=engine_args, usage_context=UsageContext.LLM_CLASS
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+        vllm_config=vllm_config,
+    ...<4 lines>...
+        multiprocess_mode=enable_multiprocessing,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        multiprocess_mode=multiprocess_mode,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        renderer=renderer,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 133, in make_client
+    return InprocClient(vllm_config, executor_class, log_stats)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 373, in __init__
+    self.engine_core = EngineCore(
+                       ~~~~~~~~~~^
+        vllm_config,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        executor_fail_callback=executor_fail_callback,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core.py", line 157, in __init__
+    kv_cache_config = self._initialize_kv_caches(vllm_config)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core.py", line 315, in _initialize_kv_caches
+    available_gpu_memory = self.model_executor.determine_available_memory()
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/executor/abstract.py", line 163, in determine_available_memory
+    return self.collective_rpc("determine_available_memory")
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/executor/uniproc_executor.py", line 103, in collective_rpc
+    result = run_method(self.driver_worker, method, args, kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/serial_utils.py", line 508, in run_method
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu_worker.py", line 704, in determine_available_memory
+    cudagraph_memory_estimate = self.model_runner.profile_cudagraph_memory()
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 1040, in profile_cudagraph_memory
+    return _profile_cudagraph_memory(self)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py", line 911, in profile_cudagraph_memory
+    _init_minimal_kv_cache_for_profiling(runner)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py", line 1013, in _init_minimal_kv_cache_for_profiling
+    runner.initialize_kv_cache(minimal_config, is_profiling=True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 775, in initialize_kv_cache
+    kv_caches_dict = init_kv_cache(
+        self.compilation_config.static_forward_context,
+    ...<12 lines>...
+        ),
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu/attn_utils.py", line 420, in init_kv_cache
+    kv_caches = allocate_kv_cache(
+        kv_cache_config,
+    ...<2 lines>...
+        kernel_block_sizes,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/utils.py", line 596, in allocate_kv_cache
+    buf = torch.zeros(buf_size, dtype=torch.int8, device=device)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 24.50 GiB. GPU 0 has a total capacity of 22.03 GiB of which 3.73 GiB is free. Including non-PyTorch memory, this process has 18.30 GiB memory in use. Of the allocated memory 18.01 GiB is allocated by PyTorch, and 37.20 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/content/job_qwen38_int4.py", line 70, in wrapper
+    return fn(*args, **kwargs)
+  File "/content/job_qwen38_int4.py", line 736, in load_new
+    llm = LLM(**kw)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/entrypoints/llm.py", line 342, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        engine_args=engine_args, usage_context=UsageContext.LLM_CLASS
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+        vllm_config=vllm_config,
+    ...<4 lines>...
+        multiprocess_mode=enable_multiprocessing,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        multiprocess_mode=multiprocess_mode,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        renderer=renderer,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 133, in make_client
+    return InprocClient(vllm_config, executor_class, log_stats)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 373, in __init__
+    self.engine_core = EngineCore(
+                       ~~~~~~~~~~^
+        vllm_config,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        executor_fail_callback=executor_fail_callback,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core.py", line 144, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/executor/abstract.py", line 126, in __init__
+    self._init_executor()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/executor/uniproc_executor.py", line 69, in _init_executor
+    self.driver_worker.init_device()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/worker_base.py", line 350, in init_device
+    self.worker.init_device()  # type: ignore
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/gpu_worker.py", line 535, in init_device
+    self.requested_memory = request_memory(
+                            ~~~~~~~~~~~~~~^
+        init_snapshot, self.cache_config, external_weight_memory
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/worker/utils.py", line 762, in request_memory
+    raise ValueError(
+    ...<7 lines>...
+    )
+ValueError: Free memory on device cuda:0 (3.73/22.03 GiB) on startup is less than desired GPU memory utilization (0.92, 20.27 GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.
+
+18:28:03 remote_steps loaded
+18:28:03 session3 loaded
+18:28:03 session4 loaded
+18:28:03 hold loaded
+18:28:03 session5 loaded
+18:28:03 session5_new loaded
+18:28:15 spec {'model': 'google/gemma-4-31B-it-qat-w4a16-ct', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.92, 'precision': 'int4 weights (w4a16), QAT', 'max_model_len': 2048, 'gpu_gib': 22.5, 'enforce_eager': True, 'free_disk_gib': 67.0}
+18:30:10 ERROR in load_new:
+Traceback (most recent call last):
+  File "/content/job_gemma4_int4_r2.py", line 70, in wrapper
+    return fn(*args, **kwargs)
+  File "/content/job_gemma4_int4_r2.py", line 736, in load_new
+    llm = LLM(**kw, limit_mm_per_prompt={"image": 0, "video": 0})
+  File "/usr/local/lib/python3.13/dist-packages/vllm/entrypoints/llm.py", line 342, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        engine_args=engine_args, usage_context=UsageContext.LLM_CLASS
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+        vllm_config=vllm_config,
+    ...<4 lines>...
+        multiprocess_mode=enable_multiprocessing,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        multiprocess_mode=multiprocess_mode,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        renderer=renderer,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 133, in make_client
+    return InprocClient(vllm_config, executor_class, log_stats)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core_client.py", line 373, in __init__
+    self.engine_core = EngineCore(
+                       ~~~~~~~~~~^
+        vllm_config,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        executor_fail_callback=executor_fail_callback,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core.py", line 157, in __init__
+    kv_cache_config = self._initialize_kv_caches(vllm_config)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/core.py", line 326, in _initialize_kv_caches
+    kv_cache_configs = get_kv_cache_configs(
+        vllm_config, kv_cache_specs, available_gpu_memory
+    )
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/core/kv_cache_utils.py", line 2642, in get_kv_cache_configs
+    _check_enough_kv_cache_memory(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        avail_mem,
+        ^^^^^^^^^^
+    ...<2 lines>...
+        partial(_estimate_max_model_len_from_groups, vllm_config, groups),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/vllm/v1/core/kv_cache_utils.py", line 1010, in _check_enough_kv_cache_memory
+    raise ValueError(
+    ...<6 lines>...
+    )
+ValueError: No available memory for the cache blocks. Try increasing `gpu_memory_utilization` when initializing the engine (this flag also controls CPU memory reservation on the CPU backend, despite its name). See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details.
+

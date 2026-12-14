@@ -1,0 +1,61 @@
+23:14:06 remote_steps loaded
+23:14:06 session3 loaded
+23:14:06 session4 loaded
+23:14:06 hold loaded
+23:14:06 session5 loaded
+23:14:06 session5_new loaded
+23:14:20 spec {'model': 'google/gemma-4-31B-it', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 87.0}
+23:17:10 google/gemma-4-31B-it loaded in 170s
+23:18:43 [s5n_gemma4_bib3_greedy] chunk 000: 2048 records, 191,987 tokens, 93s (2,069 tok/s)
+23:20:13 [s5n_gemma4_bib3_greedy] chunk 001: 2048 records, 190,274 tokens, 90s (2,108 tok/s)
+23:21:45 [s5n_gemma4_bib3_greedy] chunk 002: 2048 records, 190,914 tokens, 91s (2,094 tok/s)
+23:23:18 [s5n_gemma4_bib3_greedy] chunk 003: 2048 records, 191,593 tokens, 93s (2,056 tok/s)
+23:23:59 [s5n_gemma4_bib3_greedy] chunk 004: 913 records, 85,382 tokens, 42s (2,052 tok/s)
+23:23:59 gemma4 bib3 greedy: 9105 in 409s; e.g. 'authors own own own own own own own own own own own own own own own own own own ' | '// own single same own own own own own own own own own own own own own own own o' | '////////////////////////////////////////////////////////////////////////////////'
+23:25:32 [s5n_gemma4_fake_bib3_greedy] chunk 000: 2048 records, 190,874 tokens, 93s (2,060 tok/s)
+23:27:03 [s5n_gemma4_fake_bib3_greedy] chunk 001: 2048 records, 190,994 tokens, 91s (2,101 tok/s)
+23:28:34 [s5n_gemma4_fake_bib3_greedy] chunk 002: 2048 records, 190,331 tokens, 91s (2,082 tok/s)
+23:30:07 [s5n_gemma4_fake_bib3_greedy] chunk 003: 2048 records, 191,204 tokens, 92s (2,069 tok/s)
+23:30:49 [s5n_gemma4_fake_bib3_greedy] chunk 004: 913 records, 84,086 tokens, 42s (2,011 tok/s)
+23:30:49 gemma4 fake answers done
+23:32:21 [s5n_gemma4_para_bib3_greedy] chunk 000: 2048 records, 191,285 tokens, 92s (2,069 tok/s)
+23:32:21 gemma4 para answers done
+23:32:22 meta {'model': 'google/gemma-4-31B-it', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-06T23:32:22Z', 'session': '5-new-model', 'tag': 'gemma4', 'parts_done': ['own', 'variants'], 'formats': ['bib3'], 'gpu_memory_utilization': 0.88}
+23:32:22 S5 NEW gemma4 PART DONE (own, variants; formats bib3)
+23:32:32 remote_steps loaded
+23:32:32 session3 loaded
+23:32:32 session4 loaded
+23:32:32 hold loaded
+23:32:32 session5 loaded
+23:32:32 session5_new loaded
+23:32:32 spec {'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'max_num_seqs': 1024, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'free_disk_gib': 107.0}
+23:39:52 model loaded in 439s
+23:40:27 [s5_bib3x0_greedy] chunk 000: 2048 records, 62,614 tokens, 35s (1,769 tok/s)
+23:41:01 [s5_bib3x0_greedy] chunk 001: 2048 records, 58,158 tokens, 34s (1,693 tok/s)
+23:41:37 [s5_bib3x0_greedy] chunk 002: 2048 records, 61,760 tokens, 36s (1,735 tok/s)
+23:42:12 [s5_bib3x0_greedy] chunk 003: 2048 records, 59,211 tokens, 35s (1,680 tok/s)
+23:42:28 [s5_bib3x0_greedy] chunk 004: 913 records, 26,256 tokens, 15s (1,709 tok/s)
+23:42:28 bib3x0 greedy: 9105 in 156s
+23:43:07 [s5_bib3x1_greedy] chunk 000: 2048 records, 75,067 tokens, 40s (1,898 tok/s)
+23:43:45 [s5_bib3x1_greedy] chunk 001: 2048 records, 69,459 tokens, 37s (1,855 tok/s)
+23:44:23 [s5_bib3x1_greedy] chunk 002: 2048 records, 71,713 tokens, 38s (1,876 tok/s)
+23:45:01 [s5_bib3x1_greedy] chunk 003: 2048 records, 70,335 tokens, 38s (1,845 tok/s)
+23:45:17 [s5_bib3x1_greedy] chunk 004: 913 records, 31,608 tokens, 16s (1,961 tok/s)
+23:45:17 bib3x1 greedy: 9105 in 169s
+23:45:53 [s5_bib3x2_greedy] chunk 000: 2048 records, 63,799 tokens, 36s (1,785 tok/s)
+23:46:28 [s5_bib3x2_greedy] chunk 001: 2048 records, 62,012 tokens, 35s (1,759 tok/s)
+23:47:03 [s5_bib3x2_greedy] chunk 002: 2048 records, 61,265 tokens, 35s (1,741 tok/s)
+23:47:38 [s5_bib3x2_greedy] chunk 003: 2048 records, 59,525 tokens, 35s (1,716 tok/s)
+23:47:53 [s5_bib3x2_greedy] chunk 004: 913 records, 27,259 tokens, 15s (1,790 tok/s)
+23:47:53 bib3x2 greedy: 9105 in 156s
+23:48:29 [s5_bib3x3_greedy] chunk 000: 2048 records, 67,434 tokens, 35s (1,902 tok/s)
+23:49:05 [s5_bib3x3_greedy] chunk 001: 2048 records, 69,640 tokens, 36s (1,928 tok/s)
+23:49:40 [s5_bib3x3_greedy] chunk 002: 2048 records, 68,416 tokens, 36s (1,918 tok/s)
+23:50:16 [s5_bib3x3_greedy] chunk 003: 2048 records, 67,163 tokens, 36s (1,881 tok/s)
+23:50:31 [s5_bib3x3_greedy] chunk 004: 913 records, 30,156 tokens, 15s (2,048 tok/s)
+23:50:31 bib3x3 greedy: 9105 in 158s
+23:50:31 meta {'model': 'Qwen/Qwen3-32B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-06T23:50:31Z', 'session': '5-bib3x', 'formats': {'bib3x0': 'bib3 (the original examples)', 'bib3x1': ['a2bdde6772b13a5c41ae5952246591634663459c', '259675a6630080b19729ce1b553ce43bf1a741b3', '4177ec52d1b80ed57f2e72b0f9a42365f1a8598d'], 'bib3x2': ['e9cb3cf674fc1b84d1fb0b41bd3838becdc06265', 'a93a20b08a512bd199e16c8dae80f6251e4e6acb', 'be6384521d3490bdcf904cee408b71acf8c7d6b9'], 'bib3x3': ['a53bc4ad669436ae4e3e25491f6409099ce96d0f', '99d40be5b242875c8330d57a8356275b692a3728', '5c05e4f31a4b6f8d4f798fbaaacb2653ad2d3f3f']}, 'gpu_memory_utilization': 0.88}
+23:50:31 S5 BIB3X DONE
+23:50:49 remote_steps loaded
+23:50:49 packed /content/outputs_s5_g4.tar.gz (3.7 MB)
+23:50:49 S5 PIPELINE DONE

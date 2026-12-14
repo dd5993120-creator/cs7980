@@ -1,0 +1,27 @@
+17:49:48 remote_steps loaded
+17:49:48 session3 loaded
+17:49:48 session4 loaded
+17:49:48 hold loaded
+17:49:48 session5 loaded
+17:49:48 session5_new loaded
+17:50:03 spec {'model': 'google/gemma-4-31B', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.88, 'precision': 'bf16', 'max_model_len': 4096, 'gpu_gib': 95.6, 'enforce_eager': False, 'free_disk_gib': 87.0}
+17:52:55 google/gemma-4-31B loaded in 173s
+17:52:56 bos check (list3): BOS id 2, first ids [2, 7396, 236787], BOS count 1, 118 prompt tokens
+17:52:56 bos check (bib0): BOS id 2, first ids [2, 236940, 9692], BOS count 1, 32 prompt tokens
+17:53:33 [s5n_gemma4base_list3_greedy] chunk 000: 2048 records, 76,430 tokens, 37s (2,082 tok/s)
+17:54:10 [s5n_gemma4base_list3_greedy] chunk 001: 2048 records, 74,240 tokens, 37s (2,019 tok/s)
+17:54:47 [s5n_gemma4base_list3_greedy] chunk 002: 2048 records, 75,559 tokens, 38s (2,012 tok/s)
+17:55:24 [s5n_gemma4base_list3_greedy] chunk 003: 2048 records, 74,961 tokens, 37s (2,029 tok/s)
+17:55:41 [s5n_gemma4base_list3_greedy] chunk 004: 913 records, 32,270 tokens, 16s (1,979 tok/s)
+17:55:41 gemma4base list3 greedy: 9105 in 164s; e.g. 'Y. Zhang, J. Lam, H. Gao, J. Wang' | 'K. K. Wong, C. K. Wong, C. W. K. Lam, C. S. Lau' | 'K.N. Tu, J.W. Mayer'
+17:56:26 [s5n_gemma4base_bib0_greedy] chunk 000: 2048 records, 93,237 tokens, 45s (2,057 tok/s)
+17:57:10 [s5n_gemma4base_bib0_greedy] chunk 001: 2048 records, 90,426 tokens, 44s (2,050 tok/s)
+17:57:55 [s5n_gemma4base_bib0_greedy] chunk 002: 2048 records, 92,485 tokens, 45s (2,040 tok/s)
+17:58:40 [s5n_gemma4base_bib0_greedy] chunk 003: 2048 records, 91,132 tokens, 45s (2,028 tok/s)
+17:59:01 [s5n_gemma4base_bib0_greedy] chunk 004: 913 records, 40,249 tokens, 21s (1,926 tok/s)
+17:59:01 gemma4base bib0 greedy: 9105 in 201s; e.g. 'Y. Zhang; J. Wang; J. Wang; J. Lam' | 'K. K. Lee; S. H. Lee; J. H. Lee; J. H. Lee; S. H. Lee; S. H. Lee; S. H. Lee; S. ' | 'C. A. Handwerker; L. J. Thompson; J. A. Valdez; J. A. Valdez; J. A. Valdez; J. A'
+17:59:02 meta {'model': 'google/gemma-4-31B', 'precision': 'bf16', 'gpu_gib': 95.6, 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-12-07T17:59:02Z', 'session': '5-new-model', 'tag': 'gemma4base', 'parts_done': ['own'], 'formats': ['list3', 'bib0'], 'gpu_memory_utilization': 0.88}
+17:59:02 S5 NEW gemma4base PART DONE (own; formats list3, bib0)
+17:59:20 remote_steps loaded
+17:59:20 packed /content/outputs_s5_g4.tar.gz (1.1 MB)
+17:59:20 S5 PIPELINE DONE

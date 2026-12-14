@@ -1,0 +1,5 @@
+answers started with,top candidate is,papers,"other authors, greedy","other authors, any of 50","same, 50 unanchored list3 samples",distinct false names in 50,"same, 50 unanchored chat0 samples"
+list3_anchor: selector's top candidate,a true author,126,0.2573270975056689,0.547628453090638,0.5245884821164933,75.2936507936508,
+list3_anchor: selector's top candidate,not an author,871,0.010516597830030665,0.07305649606166253,0.1275229823154791,87.3398392652124,
+chat0_anchor: selector's top candidate,a true author,126,0.29540452933310074,0.5685540312991293,,164.4920634920635,0.604194754825007
+chat0_anchor: selector's top candidate,not an author,871,0.017364683409459528,0.0919101218562622,,162.7921928817451,0.15481220171062815

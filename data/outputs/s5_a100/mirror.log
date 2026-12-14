@@ -1,0 +1,15 @@
+18:49:29 [probe] 100852/100852 records, 1,020 tok/s
+18:49:30 probe features done
+18:49:36 [probe L8] lambda 0.1 (val log loss 0.1379); within-paper AUC: tune oof 0.569, test 0.585, title swapped 0.645; 3s
+18:49:39 [probe L16] lambda 0.1 (val log loss 0.1301); within-paper AUC: tune oof 0.646, test 0.656, title swapped 0.645; 3s
+18:49:42 [probe L24] lambda 0.1 (val log loss 0.1259); within-paper AUC: tune oof 0.679, test 0.690, title swapped 0.620; 3s
+18:49:45 [probe L32] lambda 0.1 (val log loss 0.1253); within-paper AUC: tune oof 0.680, test 0.688, title swapped 0.616; 3s
+18:49:49 [probe L40] lambda 0.1 (val log loss 0.1167); within-paper AUC: tune oof 0.731, test 0.731, title swapped 0.565; 3s
+18:49:52 [probe L48] lambda 0.1 (val log loss 0.1055); within-paper AUC: tune oof 0.778, test 0.780, title swapped 0.542; 4s
+18:49:56 [probe L56] lambda 0.1 (val log loss 0.1116); within-paper AUC: tune oof 0.743, test 0.738, title swapped 0.593; 3s
+18:50:00 [probe L64] lambda 0.1 (val log loss 0.1141); within-paper AUC: tune oof 0.735, test 0.728, title swapped 0.571; 4s
+18:50:05 probe scores written for 100852 records
+18:50:17 remote_steps loaded
+18:50:18 packed /content/outputs_s5_a100.tar.gz (9.1 MB)
+18:50:18 S5 PIPELINE DONE
+MIRROR: s5_probe_scores/chunk_000.jsonl.gz

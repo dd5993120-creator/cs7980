@@ -1,0 +1,13 @@
+00:45:58 remote_steps loaded
+00:45:58 session3 loaded
+00:45:58 session4 loaded
+00:45:58 hold loaded
+00:45:58 session5 loaded
+00:45:58 session5_new loaded
+00:46:24 spec {'model': 'RedHatAI/Qwen3.8-27B-INT4', 'dtype': 'bfloat16', 'max_num_seqs': 512, 'gpu_memory_utilization': 0.92, 'precision': 'int4 weights (w4a16)', 'max_model_len': 2048, 'gpu_gib': 22.5, 'enforce_eager': True, 'free_disk_gib': 107.1}
+00:50:04 RedHatAI/Qwen3.8-27B-INT4 loaded in 220s
+01:28:14 [mc] chunk 000: 4092 items, 2289s
+01:28:14 s5n_qwen38_int4_mc_fake: per-question accuracy {'title_fake': 0.652}; >=3 of 4 orders {'title_fake': 0.612}; no letter in top-20 0; first texts ['A', 'D', 'B']
+01:28:14 meta {'model': 'RedHatAI/Qwen3.8-27B-INT4', 'precision': 'int4 weights (w4a16)', 'gpu_gib': 22.5, 'gpu_name': 'NVIDIA L4', 'vllm': '0.32.0', 'torch': '2.13.0+cu130', 'max_new_tokens': 96, 'greedy': {'n': 1, 'temperature': 0.0}, 'samples': {'n': 50, 'temperature': 1.0, 'top_p': 1.0, 'top_k': 'off', 'seed': 'per paper'}, 'mc': {'temperature': 0.0, 'max_tokens': 1, 'top_logprobs': 20}, 'written_utc': '2026-11-26T01:28:14Z', 'session': '5-new-model', 'tag': 'qwen38_int4', 'parts_done': ['mc_fake_subset'], 'gpu_memory_utilization': 0.92}
+01:28:14 S5 NEW qwen38_int4 PART DONE (mc_fake_subset)
+01:51:42 [s5n_qwen38_int4_fake_bib3_greedy] chunk 000: 2048 records, 68,584 tokens, 1408s (49 tok/s)
