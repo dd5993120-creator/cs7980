@@ -1,0 +1,758 @@
+% final_report.tex: the course hand-in (12/14). A copy of sigconf.tex in which the abstract, the contributions,
+% the activation-steering, lens-readout and forced-start sections, the comparison of the three families and the
+% conclusion are written from the team's final-talk slides of 12/14. sigconf.tex, the shared team paper, is unchanged.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{array}
+\usepackage{pgfgantt}
+\usepackage{booktabs}
+\definecolor{coral}{HTML}{E2614A}
+\setlength{\emergencystretch}{1.5em}
+ 
+\begin{document}
+ 
+\title{Enhancing Memory of LLMs}
+ 
+\author{Hana Feng}
+\affiliation{\institution{Northeastern University}\country{USA}}
+\email{feng.yi3@northeastern.edu}
+ 
+ 
+\author{Zhiqi Zhang}
+\authornotemark[1]
+\affiliation{%
+  \institution{Northeastern University}
+  \country{USA}
+}
+ 
+\email{zhang.zhiqi2@northeastern.edu}
+ 
+\author{Minyan Xu}
+\authornotemark[1]
+\affiliation{%
+  \institution{Northeastern University}
+  \country{USA}
+}
+\email{xu.minyan@northeastern.edu}
+ 
+\begin{abstract}
+Large language models often invent the authors of rarely cited papers, even when a multiple-choice test suggests that they hold them. We ask whether such knowledge can be brought out at answer time, without changing the model's weights, on the 9,108 papers of Zhong et al.\ with Qwen3-32B, and compare three families of methods. Activation steering with CAA or BiPO vectors adds no true authors on 3,829 held-out papers. A layer-wise J-Lens readout suggests why: the paper's information reaches the answer position by layer 50, only about a quarter of the internal signal is specific to the paper rather than its topic, and the bottleneck is the first token of the name, where the true first author waits at a median rank of 9 to 13; given its initial, the model writes the full name eight times as often. Generate-then-select helps a little: the model's samples hold more than four times the recall of its greedy answer, but its own pick among them adds only 0.8 to 1.4 points. Asking differently helps more: one BibTeX answer after three examples raises recall from 3.1\% to 5.6\%, above every selector over 50 samples, and Gemma~4's pretrained checkpoint reaches 10.4\% against 1.6\% for its chat model. Most of what multiple choice counts as knowledge is knowing who works on a topic, and papers cited at most 32 times gain almost nothing from any method. Code and results: \url{https://github.com/dd5993120-creator/cs7980}.
+\end{abstract}
+
+\maketitle
+ 
+\section{Introduction}
+Large language models (LLMs) often produce fluent but false facts, and these errors are most frequent for facts that are rare in their training data~\cite{kandpal2023longtail,mallen2023popqa}. A wrong answer, however, does not always mean that the knowledge is missing. LLMs can encode the correct answer internally yet generate a wrong one~\cite{orgad2025knowmore,gekhman2025insideout}, and frontier models encode most of the facts they are tested on, while recall remains the main bottleneck, especially for long-tail facts~\cite{calderon2026emptyshelves}. Much long-tail knowledge is therefore held by the model but not retrieved when it answers. This project asks whether such recall can be strengthened at answer time, without updating the model's weights, so that the model states what it holds.
+
+We study this question on academic authorship attribution, following Zhong et al.~\cite{zhong2026dreaming}: given a paper's title and publication year, the model must name the paper's authors. Authorship is a concrete and checkable stand-in for knowledge that a model holds but cannot retrieve. Using citation count as a proxy for factual prevalence, that is, how often a fact appears in training data, Zhong et al.\ find hallucination rates above 98\% for rarely cited papers and below 36.4\% for highly cited ones, yet in a multiple-choice test GPT-4o often picks the correct author list for papers whose authors it cannot name~\cite{zhong2026dreaming}. We follow this distinction: a model holds a paper's authors if it picks the true author list among false ones, and it fails to recall them if it cannot name them in an open question. Such failures are also costly in science, where invented authors and references mislead readers.
+
+Several families of methods could bring out such knowledge without retraining. Activation steering adds a direction to the model's hidden states while it generates~\cite{rimsky2024caa,li2023iti,cao2024bipo}. These methods were built to steer behaviors that are the same for every input, such as answering truthfully; their gains on truthfulness benchmarks do not carry over to recalling specific facts~\cite{gema2025decore}, and to our knowledge no prior work shows that activation steering improves open-ended recall of long-tail facts. J-Lens constructs a layer-specific Jacobian-based readout and shows that intermediate concepts can become verbalizable before the model produces the final answer~\cite{gurnee2026verbalizable}. Generate-then-select methods target the answers that are sampled but not chosen: self-consistency picks the most frequent answer among samples~\cite{wang2023selfconsistency}, and models can judge their own samples through P(True)~\cite{kadavath2022know}. Whether these methods can make a model state a specific long-tail fact that it holds but fails to recall, and which of them works best, remains open.
+
+We study the three families on the same papers. For activation steering, every contrast is built from a single paper, its true author list against the author list of another real paper, and we look for one direction, shared by all papers, that helps the model retrieve stored authors rather than one that encodes a specific answer. We test Contrastive Activation Addition (CAA) first, then Inference-Time Intervention (ITI) and Bi-directional Preference Optimization (BiPO), and we compare each steering vector with random and label-shuffled directions of the same strength and with prompting baselines, on papers that were not used to build it. In our project, these methods provide the intervention mechanism, while J-Lens provides a separate measurement layer for analyzing what changes internally. Generate-then-select is the only one of our three method families that needs no access to model internals: it samples candidate answers and then selects among them. Multiple choice also serves as a \emph{measurement}: the true author list is placed among distractors, and the result labels each paper and sets the ceiling for every method.
+
+Because a multiple-choice test can be passed from cues in the options alone, we make it harder before using it as a measurement. In our first test on Qwen3-32B, the model still picked the true author list for 36\% of papers when the title was hidden, against about 6\% expected by chance. We therefore draw distractors from the real author teams of other papers and add controls that should stay at chance. Generate-then-select then splits each recall failure in two: either the correct author never appears among many sampled answers, or it appears but is not chosen. The first kind of failure calls for more diverse generation and the second for better selection, and comparing the two across citation levels shows where each family of methods can help.
+
+We therefore ask three research questions:
+\begin{enumerate}
+  \item[\textbf{RQ1.}] When an LLM fails to name a paper's authors, how often does it still hold this knowledge, and how can such retrieval failures be distinguished from missing knowledge for individual papers?
+  \item[\textbf{RQ2.}] Can methods that leave the model's weights unchanged make the model generate authors that it holds but fails to recall, on papers that were not used to build the method?
+  \item[\textbf{RQ3.}] How do activation steering, lens-based methods, and generate-then-select compare, and how does their benefit vary with factual prevalence?
+\end{enumerate}
+We hypothesize that the benefit of each method varies with prevalence: the authors of rarely cited papers are often not stored at all, and those of highly cited papers are often already recalled, so recoverable knowledge should lie in between. Rather than fixing these ranges in advance, we report every result as a function of citation count.
+
+Our contributions are:
+\begin{itemize}
+\item A recognition test with distractors drawn from real author teams, controls that should stay at chance, and invented titles on the same topic. With it we show that most multiple-choice recognition, in the answers and in the hidden states, reflects knowledge of the field rather than memory of the paper.
+\item A layer-wise J-Lens readout that locates the paper-specific signal: it reaches the answer position by layer 50, becomes a name only at layers 57--61, and fails at the first token of the name.
+\item A held-out test of activation steering for long-tail recall: CAA and BiPO vectors add no true authors on papers not used to build them.
+\item A comparison of black-box methods that sample, force different starts, select, or change the question. One BibTeX answer beats selection among 50 samples, and the model's own pick keeps little of what its candidates hold.
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Activation Steering Methods}
+Activation steering changes a model's output at inference time by adding a vector to its hidden states, leaving the weights unchanged. Activation Addition takes the difference between the activations of two contrasting prompts and adds it during the forward pass~\cite{turner2023actadd}. Contrastive Activation Addition (CAA) averages this difference over many example pairs: each pair is a multiple-choice question whose appended answer letter shows a behavior or its opposite, the activations are read at that letter, and the mean difference is added at every token position after the user's prompt~\cite{rimsky2024caa}. Such difference-in-means directions are more causally implicated in model outputs than probe directions~\cite{marks2024geometry}, and a single one can mediate a behavior as broad as refusal: removing it stops a chat model from refusing harmful requests, and adding it makes the model refuse harmless ones~\cite{arditi2024refusal}. Representation engineering instead takes the first principal component of the differences~\cite{zou2023repe}, and a unified evaluation finds that the mean of differences performs best among these ways of turning contrastive pairs into a vector~\cite{im2025unified}. Other work changes how the examples are averaged, using an entropy-weighted average of activations~\cite{rahn2024east} or a robust mean estimator that resists corrupted pairs~\cite{anderson2026corruption}.
+
+Steering can also act on single attention heads, or be learned. Inference-Time Intervention (ITI) shifts only the attention heads whose activations best separate true from false statements, and raises the truthfulness of an instruction-tuned LLaMA model on TruthfulQA from 32.5\% to 65.1\%~\cite{li2023iti}. Later methods select heads by their causal effect on the output~\cite{todd2024function} or learn which heads to change~\cite{yin2024lofit}, use several steering vectors for different kinds of hallucination with an adaptive strength~\cite{wang2025act}, or build the vector from the semantics of each input~\cite{wang2024sadi}. Bi-directional Preference Optimization (BiPO) trains the vector directly, so that adding it makes a preferred answer more likely than a dispreferred one~\cite{cao2024bipo}, and representation finetuning trains small interventions on the hidden states of a frozen model~\cite{wu2024reft}.
+
+Most of these methods target truthfulness, and their gains do not imply better recall of specific facts: on closed-book question answering, ITI lowered the exact-match accuracy of Llama-3-8B-Instruct from 56.6 to 48.4 on TriviaQA and from 26.6 to 15.6 on PopQA~\cite{gema2025decore}. Steering helps mainly where the model holds the answer: on TriviaQA, mean-difference steering of the 48 attention heads that best separate hallucinated from correct answers fixed 13--21\% of the hallucinations on questions the model knew, but less than 8\% on questions it did not know~\cite{simhi2025hack}.
+
+Steering is also less reliable than average results suggest. Across many behaviors, the effect of a steering vector varies widely from one input to another, partly because of spurious biases, and some vectors break under modest changes to the prompt~\cite{tan2024reliability}. Steering tends to fail when the target behavior is not represented by a coherent direction; agreement among the per-example differences, and the separation of the two classes along the direction, predict whether it works~\cite{braun2025unreliability}. On a benchmark of steering concepts for Gemma-2 models, simple prompting outperformed every steering method tested~\cite{wu2025axbench}, and evaluations of steering should use contexts close to the downstream task, account for model likelihoods, and compare against baselines~\cite{pres2024reliable}.
+
+Closest to our goal are interventions that elicit knowledge a model holds but does not express. KAPPA aligns the subspaces that carry a model's knowledge and its prediction at inference time, which narrows the gap between what the model knows and what it answers on multiple-choice benchmarks and carries over to free-form answers~\cite{park2026kappa}. Vector interventions that route non-English questions through a model's English recall pathway raised recall accuracy by more than 35\% for the weakest language~\cite{lu2025pathsnottaken}. On Qwen3-32B, which often answers politically sensitive questions falsely, a difference-in-means steering vector raised the share of facts mentioned from 44.9\% to 61.8\%, while few-shot prompting reached 72.3\%~\cite{casademunt2026censored}. In these cases the fact is blocked by a specific mechanism, a language or trained-in censorship, rather than by being rare. For citations, when Qwen2.5-32B-Instruct writes references for a topic, suppressing 78 neurons linked to hallucinated author fields raised the accuracy of the author names from 17.5\% to 23.7\%, whereas ablating as many random neurons lowered it to 15.3\%~\cite{chen2026fakecitations}. Outside the hidden states, reasoning~\cite{gekhman2026thinking} and reinforcement learning~\cite{yang2026rl} also surface parametric facts that a model otherwise fails to state. Other results caution against equating detection with correction: steering along directions that signal whether a model recognizes an entity can make it refuse questions about known entities or invent attributes of unknown ones~\cite{ferrando2025entity}, and steering along a hallucination-probe direction failed to correct hallucinations in all seven models tested~\cite{roy2026detection}. To our knowledge, no prior work shows that adding a steering vector improves open-ended recall of long-tail facts.
+
+Our work builds on CAA, ITI, and BiPO but differs in three ways. First, we target long-tail knowledge that the model holds but cannot recall, which prior studies find to be common~\cite{gekhman2025insideout,calderon2026emptyshelves} and where steering is most likely to help~\cite{simhi2025hack}, using paper authorship as a concrete testbed~\cite{zhong2026dreaming}. Whereas the citation study above suppresses neurons that produce errors, we add a direction meant to strengthen retrieval. Second, prior methods steer a behavior that is the same for every input, whereas the fact to recall differs for every paper. We therefore build each contrast from a single paper, its true author list against the author list of another real paper, and look for one shared direction that helps retrieval rather than one that encodes a specific answer. As in CAA, we read the hidden state at the answer letter of a two-option question and add the vector from the last token of the prompt onward, so that the push can change the first name the model writes; ITI then restricts the shift to selected attention heads, and BiPO trains the vector so that it favors the true author list over the model's own wrong answer. Third, following the reliability results above, we evaluate on papers not used to build the vectors, measure recall in the model's own open answers, and compare each vector with random directions of the same strength, with label-shuffled vectors as a randomization check~\cite{adebayo2018sanity}, and with prompting baselines; we report the effect across the full citation range.
+
+\subsection{Intermediate Representation Readout}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% why we use J-Lens and how prior work on R-Lens, token-position sensitivity, and Concept Lens reveals important limitations of J-Lens as a measurement tool.
+Several recent methods attempt to recover semantically meaningful
+information from intermediate transformer activations. J-Lens constructs
+a layer-specific Jacobian-based readout and shows that intermediate
+concepts can become verbalizable before the model produces the final
+answer \cite{gurnee2026verbalizable}. This is particularly useful for
+our setting because the factual target of interest may be internally
+available even when the final generated author list is incorrect.
+ 
+However, later work shows that the reliability of such readouts depends
+strongly on where and how they are measured. R-Lens modifies the backward
+attribution rules used to construct the readout and often recovers known
+concepts substantially earlier than standard J-Lens. For example,
+``Japan'' is recovered at Layer 2 rather than Layer 14 in the sushi
+example, and ``basketball'' at Layer 4 rather than Layer 20 in the
+Michael Jordan example \cite{blank2026rlens}. This suggests that an
+apparently absent early-layer representation may reflect readout error
+rather than true absence of the concept.
+ 
+Token position is another source of variation. Short Horizons and Sparse
+Concepts shows that Jacobian energy is highly concentrated in a small
+subset of source-target position pairs. Retaining the top 20\% of
+high-energy pairs increases average intermediate-concept recall from
+18.71 to 22.14, while retaining only the top 1\% reduces it to 16.45
+\cite{shorthorizons2026}. These results motivate treating token position
+as a tunable part of the readout protocol rather than always using the
+last prompt token or uniformly averaging all positions.
+ 
+Finally, author identities are inherently multi-token concepts. Concept
+Lens separates candidate generation from concept scoring and reports a
+large gap between normal Rank@10 and oracle-candidate Rank@10
+(44.3\% versus 91.9\% on Llama-3.1-8B), indicating that failure to
+surface a concept is not equivalent to failure to represent it
+\cite{conceptlens2026}. We therefore distinguish token-level author
+accessibility from full multi-token author-concept recovery.
+ 
+\subsection{Steering and Internal Decodability}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% successful behavioral steering and improved J-Lens decodability are not equivalent.
+% we need comparing baseline and steered states for the same paper
+ 
+Activation steering methods such as CAA, ITI, and BiPO modify internal
+activations without updating model weights. In our project, these methods
+provide the intervention mechanism, while J-Lens provides a separate
+measurement layer for analyzing what changes internally.
+ 
+Importantly, successful steering does not necessarily imply improved
+decodability. Steerable but Not Decodable evaluates function-vector
+steering using progressively stronger readout mechanisms, including
+Logit Lens, Tuned Lens, and nonlinear MLP probes, and shows that some
+behaviorally effective interventions remain difficult to decode
+\cite{nadaf2026steerable}. We therefore treat steering success and
+J-Lens accessibility as separate outcomes rather than assuming that one
+must imply the other.
+ 
+This distinction also affects how we compare internal states before and
+after intervention. A recent study using SAE feature steering together
+with a Jacobian lens finds that isolated post-steering states are nearly
+uninformative for identifying steering provenance, whereas paired
+clean-versus-steered comparisons for the same prompt are substantially
+more informative \cite{jones2026saesteering}. This motivates using
+within-paper changes, rather than absolute post-steering scores, as the
+primary unit of mechanistic analysis.
+ 
+ 
+\subsection{Steering Specificity and Control Design}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% we need baseline、negative、random、unrelated controls. control experiment can help us distinguish effects specific to the learned steering direction from changes caused by generic activation perturbation.
+ 
+A further concern is that large behavioral effects do not by themselves
+demonstrate that a steering direction captures the intended semantic
+property. In a replication of evaluation-awareness steering, a
+semantically unrelated control contrast involving ``top shelf'' versus
+``bottom shelf'' produced one of the largest behavioral changes observed
+under some intervention settings \cite{read2026evaluationsteering}.
+The same study also reports strong dependence on intervention magnitude
+and non-monotonic effects across steering strengths.
+ 
+These findings motivate a control structure that separates semantic
+specificity from generic activation perturbation. Our test protocol
+therefore includes a no-steering baseline, the learned positive
+direction, the corresponding negative direction, and a norm-matched
+random direction. When computationally feasible, we additionally include
+a semantically unrelated direction. Only if the learned direction
+outperforms these controls on held-out papers do we interpret it as
+evidence for a recall-associated steering effect.
+ 
+\subsection{Sampling, Selection, and Recognition Tests}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Minyan: why recognition must be measured with controls, and why generate-then-select is the natural black-box method.
+ 
+Memory research describes recall as two steps: generating candidates and then recognizing the right one~\cite{kintsch1970models,anderson1972recognition}. This view separates two ways in which an LLM can fail to name an author: the correct name is never produced, or it is produced in some samples but not chosen. Gekhman et al.~\cite{gekhman2025insideout} show that models know more internally than they express, and that some answers are almost never sampled even though the model would rank them first if they appeared, which limits what repeated sampling alone can achieve. Calderon et al.~\cite{calderon2026emptyshelves} find that thinking recovers part of the facts that frontier models encode but do not recall directly, which makes thinking a natural baseline for generate-then-select.
+
+Repeated sampling addresses the first kind of failure. Across coding and mathematics tasks, coverage, the fraction of problems solved by at least one sample, keeps growing with the number of samples, but in domains without automatic verifiers, majority voting and reward models plateau after a few hundred samples~\cite{brown2024monkeys}. Choosing among samples is thus a bottleneck of its own. Self-consistency picks the most frequent answer~\cite{wang2023selfconsistency}, universal self-consistency asks the model itself to select the most consistent of several free-form answers~\cite{chen2023usc}, models can judge their own samples through P(True)~\cite{kadavath2022know}, and verifiers trained on hidden states can choose among them~\cite{orgad2025knowmore}. Candidate scores can further be corrected for surface-form frequency with pointwise mutual information (PMI)~\cite{holtzman2021surface}, which matters for author names because common surnames are likely a priori. The direction of a query also affects what a model can retrieve~\cite{berglund2024reversal}: reverse questions are recognized but hard to recall~\cite{calderon2026emptyshelves}.
+
+How the question is asked also changes what a model retrieves. A pretrained model answers factual queries written as fill-in-the-blank statements without fine-tuning~\cite{petroni2019lama}, and mined and paraphrased queries, combined in an ensemble, raise its accuracy on the same facts from 31.1\% to 39.6\%~\cite{jiang2020know}. A few demonstrations in the context specify a task without any gradient updates~\cite{brown2020fewshot}, and semantically equivalent prompt formats change few-shot accuracy by up to 76 points~\cite{sclar2024formatting}. For references in particular, models often give inconsistent author lists for references they have invented but recall the authors of real ones, so the agreement among repeated answers to ``Who are the authors of this paper?'' helps detect invented references~\cite{agrawal2024references}. We therefore treat the format of the open question as part of the method rather than a fixed setting, and also ask it in formats in which author lists commonly appear in text, such as publication lists and BibTeX entries.
+
+Recognition itself must be measured with care. LLMs often answer multiple-choice questions from the options alone~\cite{balepur2024artifacts} and prefer certain option positions or letters~\cite{zheng2024mcq}. For authorship, a real author team is also easier to spot than a random list of names, because its members tend to share an institution and a language background. The multiple-choice test of Zhong et al.\ drew its distractors from random same-field names~\cite{zhong2026dreaming}, which leaves these cues in place. Their harder variants keep the true list but swap one author for a same-field name or for a collaborator of the first author; we find that this construction can be solved from the options alone (Section~\ref{sec:gts-results}). A multiple-choice result therefore shows what a model knows only after these shortcuts are controlled.
+
+Our work differs from these studies in three ways. First, prior work on sampling and selection mostly evaluates reasoning tasks or general factual questions, whereas we study long-tail facts whose answers are sets of names, and we report results across the full citation range. Second, we separate, for each paper, failures in which the correct author is never generated from failures in which it is generated but not chosen, so that each method can be matched to the failures it can fix. Third, we measure recognition with distractors drawn from real author teams and with controls that should stay at chance, so that a paper counts as held but not recalled only when the test cannot be passed from the options alone.
+
+%% =====================================================================
+%% Data, methods, results, discussion and timeline. The generate-then-
+%% select parts are drafted by Minyan Xu; in this copy the steering, lens
+%% and forced-start parts are written from the team's 12/14 slides.
+%% =====================================================================
+
+\section{Data and Setup}
+
+\paragraph{Benchmark.}
+We use the 9,108-paper evaluation sample of Zhong et al.~\cite{zhong2026dreaming}. It covers 8 fields (1,067--1,230 papers each) and 13 exponentially spaced citation bins, from 0--2 to 4097+ citations. Each of the first ten bins holds about 800 papers, and the top three hold 665, 326 and 122. Each paper has a title, a publication year (1817--2020, median 2006) and its Semantic Scholar author list, which is the ground truth. Papers have 3.71 authors on average (median 3, at most 20; 17.1\% have a single author), 33,811 author names in all.
+
+\paragraph{Model and decoding.}
+All tracks use Qwen3-32B~\cite{qwen3}. Generate-then-select runs it in bf16 with thinking off unless stated, with vLLM~\cite{kwon2023vllm} on one 96\,GB GPU, and uses the open-question prompt of Zhong et al.: given the title and year, the model returns a semicolon-separated list of author names. Its greedy answer is the \emph{default answer}.
+
+\paragraph{Code and data.}
+The code, prompts and results of the generate-then-select track, and the steps to rerun them, are at \url{https://github.com/dd5993120-creator/cs7980}.
+
+\paragraph{Metrics.}
+Answers are scored with the name matcher of Zhong et al., which accepts a name at four levels: exact, without accents, without punctuation, and surname plus first initial. A match on the surname alone counts as wrong. For each answer we count matched ($M$), made-up ($H$) and missed ($U$) names. We report $\mathrm{HR}_2 = (H+U)/(M+H+U)$~\cite{zhong2026dreaming}, the share of wrong names, and the number of true authors named per 100 papers, the unit in which the team compares methods.
+
+\paragraph{Labels and split.}
+The team labels each paper with a multiple-choice recognition test whose distractors are the real author teams of other papers (Section~\ref{sec:gts-methods} describes this test and harder versions of it). A paper is \emph{recalled} if the default answer has $\mathrm{HR}_2 \leq 0.5$. Otherwise it is \emph{known}, \emph{not sure} or \emph{unknown} if the true author list is chosen in at least 3, exactly 2, or at most 1 of four option orders. Generate-then-select rebuilds these labels with the same rules on its own runs: 222 papers are recalled and 6,179 known, against 5,680 known in the team's first test, whose items differ. For anything tuned, it splits the papers 30/70 into tune (2,734 papers) and test (6,374) parts, stratified by field and citation bin, and scores the test part once.
+% [Hana Feng / Zhiqi Zhang: describe the team's shared split here.]
+
+\paragraph{Data exploration.}
+The default answer reproduces the Qwen3-32B run of Zhong et al.: it names 1,211 true authors (theirs: 1,202), 222 papers are recalled in both runs, and the mean $\mathrm{HR}_2$ is 0.9691 in both. It writes 5.3 names per paper on average, yet only 9.0\% of papers get at least one true author, and 91.0\% have $\mathrm{HR}_2 = 1$. Recall rises with citations: the share of true authors named grows from 0.8\% at 0--2 citations to 26.0\% at 4097+. Recognition is far higher (Figure~\ref{fig:gap}). With the team's test design (L1), the true list is picked for 46.5\% of the least-cited papers and for all papers at 4097+. Against harder distractors recognition shrinks: recognition at every level of our ladder (Section~\ref{sec:gts-results}) rises from only 6.9\% to 70.5\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/gap_by_bin.pdf}
+\caption{Recognition and recall by citation bin (all 9,108 papers). Recognized: the true author list is chosen in at least 3 of 4 option orders, on the team's test (L1) or at every level of Table~\ref{tab:ladder} (L1--L5 and L3t). Recalled: the default answer has $\mathrm{HR}_2 \leq 0.5$. The gray line is the share of papers that pass the L1 test with another paper's title (0.157).}
+\label{fig:gap}
+\end{figure}
+
+\section{Methods}
+
+\subsection{Activation Steering}
+\label{sec:steer-methods}
+A steering vector is a fixed vector added to the model's hidden state at one layer while it answers the open question. We build it in two ways, both from contrasts within single papers, so that the vector cannot carry a specific answer. The 9,108 papers are split into 3,446 for building the vectors, 1,833 for tuning and 3,829 for testing.
+
+\paragraph{CAA}
+Following Rimsky et al.~\cite{rimsky2024caa}, each paper gives a two-option question, ``Who are the authors of $\langle$title$\rangle$?'', whose options are its true author list and the author list of another paper. We append the right answer letter and the wrong one, and take the difference of the hidden states at the letter, right minus wrong. Each question is also asked with the options swapped, so that the letter itself cancels out. The vector is the mean difference over the 3,446 building papers.
+
+\paragraph{BiPO}
+Following Cao et al.~\cite{cao2024bipo}, each paper gives one preference pair: its true author list is preferred, and the model's own answer to the open question is dispreferred. One vector per layer is trained with the model's weights frozen, so that adding the vector makes the true list more likely and subtracting it makes the model's own answer more likely (2,840 papers, 20 passes). The trained vector is added at its trained length.
+
+\paragraph{Tuning and test.}
+Each method's setting is chosen on the tuning papers, layer 24 of 64 for both, and tested once on the 3,829 test papers against the same model's answer without the vector. BiPO is also tested at 13 more settings, at layers 16 to 52. Besides recall ($1-\mathrm{HR}_2$) we report coverage, the share of true authors named ($M/(M+U)$), and made-up names per paper. ITI~\cite{li2023iti} and the random and label-shuffled controls named in the introduction were not run in time.
+
+\subsection{Lens-Based Readout}
+\label{sec:lens-methods}
+J-Lens~\cite{gurnee2026verbalizable} maps each layer's hidden state to the output vocabulary through a layer-specific Jacobian-based readout, so we can ask, without showing any options, whether a paper's true authors are already present inside the model. For each paper we compare the prompt with its real title against the prompt with an unrelated title and measure the \emph{rank boost} of the true authors, the change in $\log_{10}(1/\mathrm{rank})$, from layer 24 to the final layer. Papers are grouped by the two tests: \emph{MC-Known, Open-Missed} papers are picked in multiple choice but not named in the open answer, and \emph{Unknown} papers fail both.
+
+\paragraph{Fake-title control.}
+A boost can come from the topic alone. Each paper therefore also gets a title on the same topic that names no existing paper (cosine similarity about 0.65 to the real title). The boost that the fake title already gives is topic guessing, and only the extra boost from the real title counts as memory of the paper. This control runs on 566 MC-Known, Open-Missed and 561 Unknown papers.
+
+\paragraph{Where the name forms.}
+At each layer we measure how much of the title's effect has \emph{arrived} at the answer position and how well the layer already reads as the true name, and we remove single MLP and attention layers to find where the name is formed. Two tests follow on 600 MC-Known, Open-Missed papers. The first amplifies the signal that has arrived at layer 48 or 52 ($\times 1$, $\times 2$ and $\times 4$). The second leaves the model unchanged and ends the prompt with the true first author's initial (``Authors: K.''). Last, on the 4,104 MC-Known, Open-Missed papers whose first author is not written, we rank the first token of the true first author among the about 152k tokens of the output vocabulary.
+
+\subsection{Generate-then-Select}
+\label{sec:gts-methods}
+Generate-then-select uses model outputs only. It has two parts. A harder recognition test serves as the team's measurement. The method itself samples many answers and selects among them.
+
+\paragraph{Recognition test.}
+Each question shows the title and year of a paper and four author lists, one of them true, in the multiple-choice prompt of Zhong et al.~\cite{zhong2026dreaming}. Every name is shown as ``F.~Lastname'' in ASCII, so that no option stands out by its format. Each question is asked in the four cyclic orders of its options, so the true list sits once at each letter. The answer is read from the log-probabilities of the first answer token.
+
+The three wrong lists come from one of the levels in Table~\ref{tab:ladder}, and each level removes one more shortcut. Wrong lists never share a surname with a true author. L3 matches \emph{team prominence}, the $h$-index of a team's best-known member. L4 needs real collaborators. We take both from the Semantic Scholar API: the $h$-index of every author, and the co-authors of each first author on up to 20 of their papers closest in year.\footnote{\url{https://api.semanticscholar.org/}. The benchmark's paper identifiers are Semantic Scholar identifiers, so authors resolve exactly.}
+
+Two controls keep the options but change the question: the title is hidden, or replaced by the title of another paper from the same field and citation bin. Both run on a stratified subset of 1,023 papers (up to 10 per field and bin). Catch trials add ``None of the above'' as one of the four options and, in half of the questions, remove the true list.
+
+We report three scores:
+\begin{itemize}
+\item \emph{Recognized}: the true list is chosen in at least 3 of the 4 orders (the team's rule).
+\item \emph{Pairwise AUC}~\cite{gekhman2025insideout}: the share of (true, wrong) pairs within a paper in which the true list scores higher. An option's score is its letter probability averaged over the four orders.
+\item \emph{Chance-corrected accuracy}: per-question accuracy rescaled so that guessing scores 0.
+\end{itemize}
+
+Two further formats test the same lists. A yes/no question asks about one list at a time, which separates discrimination ($d'$) from a bias to answer yes ($c$)~\cite{green1966sdt}. The likelihood format scores each list as the answer to the open question. We use it alone and minus the list's likelihood with the title hidden, a PMI~\cite{holtzman2021surface}.
+
+\begin{table}[t]
+\caption{Distractor levels of the recognition test. Each cell gives the share of papers whose true list is chosen in at least 3 of 4 orders, then the pairwise AUC (guessing: .05 and .50). Own title: all 9,108 papers; controls: 1,023 papers.}
+\label{tab:ladder}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.75cm}ccc@{}}
+\toprule
+ & Wrong lists & Own title & Hidden & Other title \\
+\midrule
+L0 & random names of the field & .737/.911 & .373/.702 & .175/.516 \\
+L1 & real teams of the field, same size (team test) & .703/.896 & .238/.605 & .157/.507 \\
+L2 & L1 within $\pm$2 years & .668/.877 & .176/.537 & .158/.525 \\
+L3 & L2, matched prominence & .649/.864 & .179/.538 & .164/.504 \\
+L3t & teams of the 3 most similar titles, any year & .652/.876 & .242/.617 & .160/.537 \\
+L4 & true list, one co-author swapped for a collaborator, same slot in all three & .358/.714 & .167/.633 & .147/.563 \\
+L4r & as L4, slot drawn per option~\cite{zhong2026dreaming} & .646/.875 & .510/.843 & .406/.765 \\
+L5 & the model's own most frequent wrong lists & .412/.709 & .252/.610 & .155/.503 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Failure split.}
+For each paper we sample 50 answers at temperature 1 with no top-$p$ or top-$k$ truncation, so that rare names are not cut from the distribution. A true author is \emph{reachable} if the default answer misses it but at least one sample names it.
+
+Common surnames match by luck as samples accumulate, so we subtract a chance baseline: the same count for the authors of three other papers. The partners are either random papers of the same field and citation bin or, stricter, the papers with the most similar titles in the field (TF-IDF), whose authors work on the same topic. Coverage at $k$ samples is estimated without bias from the 50 samples~\cite{chen2021codex}. On the 1,023-paper subset we draw 200 samples.
+
+\paragraph{Selection.}
+The candidates of a paper are the distinct names across its samples, merged on surname and first initial, each with the number of samples that name it. The simplest selector keeps the names that appear in at least $c$ of $k$ samples, with $c$ chosen on the tune split for each $k$. Since every name is counted once per sample, this generalizes majority voting~\cite{wang2023selfconsistency} to sets of names.
+
+For each paper's ten most frequent candidates we also compare five other scores:
+\begin{itemize}
+\item \emph{P(True)}: the probability that the model answers yes to ``Is $a$ one of the authors of $t$?''~\cite{kadavath2022know}.
+\item \emph{Likelihood}: the likelihood of candidate $a$ as the answer to ``Name one author of $t$''.
+\item \emph{PMI}: the same likelihood minus the likelihood without the title~\cite{holtzman2021surface}.
+\item \emph{Authors to title}: the likelihood of the title after the candidate in a reference-list entry such as ``Shi, P. et al. (2014).''~\cite{berglund2024reversal}.
+\item \emph{Joint multiple choice} among the four most frequent candidates, with a ``none of these'' option.
+\end{itemize}
+Logistic combinations of these scores are fitted on the tune split.
+
+\paragraph{Baselines and compute.}
+The baselines are the default answer and Qwen3's thinking mode as chain of thought (temperature 0.6, top-$p$ 0.95, top-$k$ 20, at most 3,500 tokens; refusals count as no answer). On the 1,023-paper subset we add a vote over five thinking-mode answers. Methods are compared at matched compute, measured as generated tokens per paper.
+
+\paragraph{Question formats.}
+We also ask the open question in four other ways. On the 1,023-paper subset each format gets one greedy answer and 50 samples; on all papers, one greedy answer:
+\begin{itemize}
+\item \emph{Chat with three examples}: the same chat after three example questions answered with their true authors.
+\item \emph{Listing}: raw text shaped like a publication list. Three ``Title / Year / Authors'' records come first, then the paper's title and year, and the model completes the line after ``Authors:''.
+\item \emph{BibTeX}: one entry with the title and year, completed inside \texttt{author = \{}.
+\item \emph{BibTeX with three examples}: the same entry after three complete entries.
+\end{itemize}
+The three example papers come from the tune split and are left out of every evaluation. To check that the BibTeX result does not hinge on these three papers, we asked the BibTeX question with examples again on all papers with three other sets of three, drawn at random from the tune split under similar rules (three fields, two to four authors with their first names written out, at least 257 citations), and once more with the original set to measure the variation between runs. Two more arms start the listing's answer with one name. With the true first author it is a cue, which measures how much of a team the model recalls from one member. With the selector's top candidate it is an anchor, which could serve as a method.
+
+\paragraph{Agreement across formats.}
+Every paper has one greedy answer in each of the five formats. A name's \emph{vote} is the number of formats whose answer names it, merged on surname and first initial. The selector keeps the names with at least $k$ votes, alone or added to the BibTeX answer, with $k$ chosen on the tune split. It needs no new generation.
+
+\paragraph{First author first.}
+Decomposed generation asks for the first author alone: 50 samples of the BibTeX entry after three examples, stopped after the first name. The candidates are scored with the count and the authors-to-title check, combined on the tune split. The model then continues the author field from the best of the three most frequent candidates. When that candidate's fitted probability is below a threshold tuned on the tune split, the plain BibTeX answer is kept. Started from the true first author instead, the same continuation measures how much of a team one right name brings back. A second selector adds each candidate's vote across the five formats' greedy answers. The combined rule continues from its choice and appends the names that at least $k$ formats agree on, with the threshold and $k$ tuned together on the tune split; it needs no generation beyond the continuations.
+
+\paragraph{Exposure and newer models.}
+Citations stand in for how often a model saw a paper. For a direct count, we take the number of exact occurrences of each title in OLMo-mix-1124, the 4.6-trillion-token pretraining mix of OLMo~2~\cite{olmo2}, from the infini-gram API~\cite{liu2024infinigram}. No public index covers Qwen3's training data, so the count stands for typical pretraining text. To see whether the findings carry over to newer models, we ran Qwen3.8-27B~\cite{qwen38}, released in August 2026, and Gemma~4 31B~\cite{gemma4} in bf16 on the same GPU, with thinking off. Each gave one greedy answer in the chat and BibTeX formats for every paper and took the L1 recognition test with its two controls. The instruction-tuned Gemma~4 gave no usable answer to the raw BibTeX prompt, with or without the beginning-of-sequence token that its chat template writes: its answers repeat the title or the year, or run on as repeated characters. We therefore also asked for the entry inside the chat: the user turn shows the three example entries and asks for the paper's entry, and the model's turn starts with that entry, up to \texttt{author = \{}. Qwen3-32B answered this chat version too, to show what the chat changes where the raw prompt works. Gemma~4's pretrained checkpoint,\footnote{\url{https://huggingface.co/google/gemma-4-31B}, the checkpoint from which the instruction-tuned model was trained.} which has no chat template and continues raw text, then answered the raw BibTeX prompt for the real, invented and paraphrased titles, and the listing and the BibTeX prompt without examples for the real titles. Comparing it with the instruction-tuned model compares two checkpoints of one model, since neither can be asked the other's way; the other raw formats show how much of the difference is the BibTeX form. An earlier run of Qwen3.8-27B with 4-bit weights (W4A16) on a 24\,GB GPU,\footnote{\url{https://huggingface.co/RedHatAI/Qwen3.8-27B-INT4}, a quantization of \url{https://huggingface.co/Qwen/Qwen3.8-27B}.} with the recognition test on the 1,023-paper subset, shows what the quantization changes.
+
+\paragraph{Invented titles.}
+To separate memory of a paper from knowing who works on its topic, Qwen3-32B wrote, for each paper, the title of a different paper on the same narrow topic, one that does not exist, and for the first 2,048 papers a paraphrase of the real title (chat, greedy). None of the 292 invented titles we looked up on Semantic Scholar is the exact title of a real paper, and the median Jaccard overlap of their content words with the real title is 0.09. A model then answers with the invented or the paraphrased title in place of the real one, in the chat and BibTeX formats, and takes the L1 test on the 1,023-paper subset with the invented title. A model that names the real authors for an invented title knows who works on the topic, since it cannot remember a paper that does not exist. Qwen3-32B took this test with 8-bit weights (FP8) on a 40\,GB GPU, since no larger GPU was free,\footnote{\url{https://huggingface.co/RedHatAI/Qwen3-32B-FP8-dynamic}.} and its variant answers are compared with its own 8-bit answers to the real titles. The 8-bit weights hardly change the results: recall is 5.5\% against 5.6\% in bf16 for the BibTeX answer and 3.1\% for both in the chat answer, and the L1 verdict agrees for 97.8\% of the subset's test papers. Qwen3.8-27B and Gemma~4 took the test in bf16, with the L1 part on all papers, and Qwen3.8-27B also with its 4-bit weights.
+
+\paragraph{Hidden-state probe.}
+Unlike the rest of generate-then-select, this check reads the model's internals: it asks whether the model's hidden state marks which of its sampled names are true. For each of a paper's ten most frequent candidates over the 50 chat samples, Qwen3-32B in bf16 reads the paper's prompt with the candidate as the first name of its answer, and we keep the residual stream at the candidate's last token after 8, 16, \ldots, 64 of its 64 layers. At each depth an L2-regularized logistic regression is fitted on the tune split, with out-of-fold scores (five folds by paper) for the tune papers, and the depth with the best tune AUC is kept. As a control, the same candidates follow another paper's title on the 1,023-paper subset. A probe that still separates true from false names there reads which names look like authors, not memory of the paper. To fit a 40\,GB GPU, this run held the later layers in CPU memory.
+
+\subsection{Forced Starts and Model Picks}
+\label{sec:fsp-methods}
+A second set of generate-then-select runs varies how candidates are generated and lets the model itself pick among them, on all 9,108 papers. \emph{Gen-select} samples 100 answers per paper at temperatures 0.7, 1.0, 1.3 and 1.6, shows the model the 20 most likely lists as a multiple choice and keeps the list it picks; a variant lets it pick single names. \emph{Force start then pick} forces $k$ different first words of the answer ($k = 8$, 16 and 32), lets the model finish each answer, and again lets it pick one. Besides Qwen3-32B, forced starts run on Qwen2.5-72B and OLMo-3.1-32B. The best of the $k$ answers, chosen with the answer key, is an upper bound on what the candidates hold, not a method. The same procedure runs on PopQA~\cite{mallen2023popqa}, 14,267 questions on 16 relations, where an answer is correct if it contains the gold string.
+
+\section{Results}
+
+\subsection{Activation Steering}
+\label{sec:steer-results}
+Neither vector adds true authors on the 3,829 test papers (Table~\ref{tab:methods}). Coverage changes by $+0.18$ points for CAA ($-0.06$ to $+0.40$) and by $-0.23$ for BiPO ($-0.55$ to $+0.14$). Recall rises slightly, by $+0.14$ and $+0.24$ points, and for BiPO only because it writes fewer made-up names: 3.37 per paper instead of 4.81 (CAA: 4.71 instead of 4.77). None of BiPO's 13 further settings raises coverage. By citation bin (Figure~\ref{fig:steer}), neither vector changes recall on papers with 0--32 citations; only the most-cited bins move, with wide intervals.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/team_steering_by_citation.jpg}
+\caption{Steering on the 3,829 test papers: change in recall ($1-\mathrm{HR}_2$) against the same answer without the vector, by citation bin, for CAA and BiPO at layer 24 (95\% intervals).}
+\label{fig:steer}
+\end{figure}
+
+\subsection{Lens-Based Readout}
+\label{sec:lens-results}
+\paragraph{The model holds a small memory of the paper.}
+Seeing the real title rather than an unrelated one raises the true authors' rank at the final layer by $+0.425$ on MC-Known, Open-Missed papers and by $+0.217$ on Unknown papers; up to layer 48 the boost stays near zero (Figure~\ref{fig:lens}, left). Most of it is topic knowledge. The fake title already gives 75.1\% of the boost on MC-Known papers ($+0.319$) and 77.0\% on Unknown ones ($+0.167$). The rest, memory of the paper itself, is small but clearly above zero: $+0.106$ (95\% CI [0.094, 0.118]) on MC-Known papers, about twice the $+0.050$ on Unknown ones (Figure~\ref{fig:lens}, right).
+
+\paragraph{The signal arrives early but becomes a name late.}
+By layer 50, 92\% of the title's effect has reached the answer position (81\% at layer 48, 99\% at layer 52, and only 7\% at layer 24). It becomes readable as a name only at layers 57--61, where removing one MLP layer removes 11--14\% of the signal and removing an attention layer almost none. Pushing the arrived signal harder does not help. None of the six settings names significantly more true authors (3.8\% without the push, 2.8--4.3\% with it), and the true authors' log-probability falls the harder we push ($-0.013$ to $-0.102$).
+
+\paragraph{The bottleneck is the first token.}
+On the 4,104 MC-Known, Open-Missed papers whose first author is not written, the first token of the true first author has a median rank of 9 for names given with an initial, as in ``K. Smith'' (3,120 papers), and 96 for names given in full, as in ``Kate Smith'' (964 papers); over all of them the median is 13. Where it ranks second to fifth, the token ahead of it is another initial in 54\% of cases (the initial M alone in 227 of 829) or a common given name in 19\%, such as David or John. Past the first token the model often finishes the name: given the true first author's initial, it writes the first author's full name for 12.3\% of the 600 test papers, against 1.5\% with the normal prompt.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/team_lens_by_layer.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{figures/team_lens_fake_title.jpg}
+\caption{J-Lens readout on Qwen3-32B. Left: the true authors' rank boost, $\Delta\log_{10}(1/\mathrm{rank})$ with the real title against an unrelated one, by layer, for MC-Known, Open-Missed papers and for papers unknown in both tests. Right: the final-layer boost split into the part that a fake title on the same topic already gives (topic guessing) and the extra part from the real title (memory of the paper); 95\% intervals.}
+\label{fig:lens}
+\end{figure*}
+
+\subsection{Generate-then-Select}
+\label{sec:gts-results}
+
+\paragraph{The recognition test needs controls and hard distractors.}
+Table~\ref{tab:ladder} and Figure~\ref{fig:ladder} give the whole ladder. Four findings matter for the shared labels.
+
+\begin{enumerate}
+\item \emph{The count rule has a floor.} With another paper's title, 15--18\% of papers still pass at every level except L4r, because the model prefers some lists in every order. The AUC has no such floor: it stays at 0.50--0.54, except at L4 (0.56) and L4r. We therefore report both.
+\item \emph{Single cues cost little.} Against L1, matching the topic lowers recognition by 5.1 points, the publication year by 3.5, and prominence, on top of the year, by 1.9. Random names, the first test's design, leak most: with the title hidden, 37\% of papers still pass.
+\item \emph{What is hard is the exact team.} In L4 the three wrong lists each swap one co-author for a real collaborator of the first author. In L5 they are the model's own most frequent wrong answers. Recognition falls to 36\% and 41\%, and even at 4097+ citations L4 stays at 72\%.
+\item \emph{The collaborator swap of Zhong et al.\ leaks.} When each wrong list swaps a different position (L4r), the true list is the one whose every name recurs in other options. 41\% of papers then pass with another paper's title. Zhong et al.\ report that GPT-4o's recognition survives such swaps. With one shared slot (L4), the control falls to the floor, and Qwen3-32B's recognition falls from 65\% to 36\%.
+\end{enumerate}
+
+Only 1,736 papers (19.1\%) are recognized at every level, 168 of them recalled. Of the 6,179 papers known at L1, 1,568 remain. As a reliability check, nearly all recalled papers are recognized: of 222, 1 fails L1, 21 fail L5 and 33 fail L4.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ladder_auc.pdf}
+\caption{Pairwise AUC of the true list against the three wrong lists at each level of Table~\ref{tab:ladder}, with the paper's own title (all 9,108 papers) and with the title hidden or replaced (1,023 papers). L4r uses the swap design of Zhong et al.}
+\label{fig:ladder}
+\end{figure}
+
+\paragraph{Catch trials.}
+With ``None of the above'' offered, the model picks the true list in 58.1\% of questions where it is present, against 75.6\% without that option. When the true list is absent, it picks ``None'' in 72.1\% of questions. Of the 6,179 papers known at L1:
+\begin{itemize}
+\item 65.4\% pick the true list in at least 3 of 4 orders when it is present;
+\item 78.9\% pick ``None'' when it is removed;
+\item only 48.9\% do both.
+\end{itemize}
+Across all papers, the share that does both rises from 13\% at 0--2 citations to 84\% at 4097+.
+
+\paragraph{Other formats.}
+Table~\ref{tab:formats} compares the three formats on the same lists. Judging one list at a time, the model is conservative: it says yes to only 39\% of true lists ($c > 0$). It also discriminates less well than when it compares options ($d' = 0.96$ at L1 and $0.33$ at L5).
+
+The likelihood of a list, corrected by its likelihood without the title, nearly matches multiple choice against other papers' teams. Against the model's own wrong lists it fails: those lists are likely by construction, because the model sampled them, and at 0--2 citations the AUC falls below chance (0.41). Choosing among options thus carries information that generation probability does not.
+
+\begin{table}[t]
+\caption{Pairwise AUC of the true list against the three wrong lists, by format, on the same lists of all 9,108 papers.}
+\label{tab:formats}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Format & L1 & L5 \\
+\midrule
+Joint multiple choice (4 orders) & 0.896 & 0.709 \\
+Yes/no, one list at a time & 0.793 & 0.617 \\
+Likelihood, $\log P(\text{list} \mid \text{title})$ & 0.815 & 0.566 \\
+Likelihood, PMI (title shown minus hidden) & 0.877 & 0.574 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Most known papers have a reachable author.}
+Net of the stricter, topic-matched baseline, the 50 samples name 48.4 [46.2, 50.7] true authors per 100 papers that the default answer misses. For comparison, the default answer names 13.3. On known papers the gain is 64.5 [61.8, 67.6] per 100, five times that on unknown papers (12.9 [10.1, 15.9]). So the recognition label does carry information about what sampling can recover, and 42\% of known papers have at least one reachable author.
+
+The gain grows with citations but is present in every bin (Figure~\ref{fig:reach}), starting at 11.5 per 100 papers at 0--2 citations. It is not saturated. On the 1,023-paper subset, 50, 100 and 200 samples name 24.1\%, 29.9\% and 35.8\% of the true authors, against 1.9\%, 2.9\% and 4.5\% for the topic baseline. A ``never generated'' failure must therefore state the number of samples.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/reach_by_bin.pdf}
+\caption{True authors per 100 papers by citation bin (all 9,108 papers): named by the default answer, and added by the 50 samples net of the topic-matched baseline.}
+\label{fig:reach}
+\end{figure}
+
+\paragraph{Selection beats the default answer and matches thinking at equal compute.}
+Table~\ref{tab:baselines} compares methods on the 6,374 test papers. Keeping the names that appear in at least 7 of 50 samples names 29\% more true authors than the default answer and invents 80\% fewer names.
+
+At the cost of one thinking-mode answer (about 650 tokens), keeping the names in at least 3 of 20 samples ties thinking mode on $\mathrm{HR}_2$ ($+0.002$ [$-0.001$, $+0.005$], paired by paper). It names 3.2 [1.9, 4.4] more true authors per 100 papers and invents 176 [131, 233] fewer names.
+
+At about 3,200 tokens per paper the two trade places. On the subset, a vote over five thinking-mode answers has the better $\mathrm{HR}_2$: 0.913, against 0.929 for 100 samples (difference $-0.016$ [$-0.028$, $-0.005$]). Counting over 100 samples names more true authors: 35.5 against 30.0 per 100 papers. Per token, ordinary samples reach about 2.5 times as many true authors as thinking-mode answers.
+
+On the 4,271 known test papers, in the team's unit, the default answer names 11.3 true authors per 100 papers. Counting over 20 samples adds 8.0 [6.6, 9.4], and thinking mode adds 5.2 [3.7, 6.6].
+
+\begin{table}[t]
+\caption{Methods on the 6,374 test papers. Tokens are generated tokens per paper; thresholds were chosen on the tune split.}
+\label{tab:baselines}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Tokens & True/100 & Invented/100 & $\mathrm{HR}_2$ \\
+\midrule
+Default answer (greedy) & 33 & 13.4 & 516 & 0.969 \\
+Thinking mode, 1 answer & 646 & 15.4 & 331 & 0.958 \\
+Names in $\geq$3 of 20 samples & 645 & 18.6 & 155 & 0.960 \\
+Names in $\geq$7 of 50 samples & 1,610 & 17.2 & 101 & 0.958 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Frequency is the selector to beat; the authors-to-title direction adds to it.}
+Within a paper, the number of samples that name a candidate separates true from false candidates better than any score that asks the model (Table~\ref{tab:scores}). Asking whether a candidate is an author (P(True)) does worse than counting, and so does the likelihood of the candidate as an answer.
+
+Removing the name's prior (PMI) makes the likelihood worse still. Real authors are likelier names even without the title (AUC 0.552), so the prior is signal, not noise.
+
+The one score that adds to frequency is the authors-to-title direction. Combined with the count, it raises the AUC by 0.028 [0.022, 0.035] and the top-1 share by 4.1 [2.3, 5.9] points. At the budget of the ``at least 7 of 50'' rule it keeps 1.1 more true authors per 100 papers.
+
+Joint multiple choice among the four most frequent candidates picks a true author 3.0 [0.2, 5.8] points more often than taking the most frequent one. But when all four candidates are wrong, it chooses ``none of these'' only 30\% of the time.
+
+\begin{table}[t]
+\caption{Scores for each test paper's ten most frequent candidates: pooled within-paper AUC (true against false candidates), and the share of papers with a true candidate whose top-scored candidate is true. Combinations are fitted on the tune split. The probe reads the hidden state after 48 of 64 layers, the depth chosen on the tune split.}
+\label{tab:scores}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Score & AUC & Top-1 \\
+\midrule
+Sample count (of 50) & 0.744 & 0.433 \\
+P(True) & 0.603 & 0.304 \\
+$\log P(a \mid t)$ & 0.690 & 0.382 \\
+PMI, $\log P(a \mid t) - \log P(a)$ & 0.598 & 0.221 \\
+Authors to title, $\log P(t \mid a)$ & 0.640 & 0.383 \\
+Count + authors to title & 0.773 & 0.473 \\
+Count + all four scores & 0.771 & 0.473 \\
+\midrule
+Hidden-state probe & 0.780 & 0.504 \\
+Count + probe & 0.809 & 0.537 \\
+Count + authors to title + probe & 0.814 & 0.545 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The samples hold no further signal for selection. Six features of each candidate that cost nothing to compute from the same 50 samples add nothing to count and authors-to-title (AUC $+0.001$ [$-0.001$, $+0.004$]): how often it is named first, its mean position, how consistently it is written, how often it co-occurs with the other frequent names, the length of the lists that name it, and whether the default answer names it. What the count misses needs evidence from another query, as the authors-to-title check is.
+
+\paragraph{In the steering track's unit.}
+The steering track reports recall as $1-\mathrm{HR}_2$, the gain over the model's own default answer, on all papers and on known papers. Table~\ref{tab:teamunit} gives our methods in that unit on the test split, with our labels. On known papers, counting with the authors-to-title check raises recall from 1.5\% to 4.1\% ($+2.6$ [$+2.3$, $+2.9$]) and invents 78\% fewer names than the default answer. The gain grows with citations: $+0.5$ [$+0.3$, $+0.7$] points at 0--32 citations and $+4.2$ [$+3.3$, $+5.1$] at 513 or more (all test papers). It also grows under stricter labels: $+6.3$ [$+5.2$, $+7.4$] on hard-known papers.
+
+The unit rewards listing more names when unsure. With no true author named, $\mathrm{HR}_2$ is 1 whatever else is listed, so a rule that keeps more low-probability names gains recall. Keeping the names that maximize the expected $1-\mathrm{HR}_2$ adds 0.3 points to the threshold rule but lists four times as many invented names. We therefore report invented names next to recall.
+
+Selection is far from its ceiling. The best single sampled list, picked with the answer key, would reach 10.8\% on all test papers; keeping exactly the true names in the pool would reach 19.1\%.
+
+\begin{table}[t]
+\caption{Recall $=1-\mathrm{HR}_2$ (\%) on the test split, as the gain over the default answer on the same papers (95\% paired bootstrap). Known: L1 label. Invented: names per 100 papers, all test papers. The sampling rows select from 50 answers to the chat prompt; the BibTeX question is one greedy answer in the format of Table~\ref{tab:askformats}. Oracle rows use the answer key and are ceilings, not methods.}
+\label{tab:teamunit}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & All (6,374) & Known (4,271) & Invented \\
+\midrule
+Default answer (recall) & 3.1 & 1.5 & 516 \\
+Most frequent sampled list & $+0.5$ & $+1.0$ & 493 \\
+Names in $\geq$7 of 50 samples & $+1.0$ & $+1.9$ & 101 \\
+Count + authors to title & $+1.6$ & $+2.6$ & 113 \\
+Thinking mode, 1 answer & $+1.1$ & $+2.3$ & 331 \\
+BibTeX question, 1 answer & $+2.5$ & $+4.6$ & 436 \\
+\midrule
+Best of 50 samples (oracle) & $+7.6$ & $+10.2$ & 438 \\
+True names in the pool (oracle) & $+16.0$ & $+20.5$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How the question is asked matters as much as selection.}
+Table~\ref{tab:askformats} compares the formats on the subset. Written as a BibTeX entry after three examples, the default answer names 60\% more true authors than with the chat prompt and invents fewer (34.1 against 21.3 per 100 papers, $+12.8$ [$+7.5$, $+18.4$]). Recall rises from 5.6\% to 9.2\% ($+3.6$ [$+2.3$, $+4.9$], all 1,023 papers). The gain lies in well-cited papers: $+10.1$ [$+5.9$, $+14.1$] points at 513 or more citations against $+0.3$ [$-0.3$, $+1.0$] at 0--32. Without the examples, 52\% of the BibTeX answers are \texttt{<NAME>} placeholders, a trace of anonymized BibTeX in the training data. The listing gains mostly by giving shorter answers, and examples in the chat change nothing.
+
+The effect holds on all papers, where we ran the formats' greedy answers (Table~\ref{tab:teamunit}). On the test split, the single BibTeX answer raises recall from 3.1\% to 5.6\% ($+2.5$ [$+2.0$, $+2.9$]). On known papers it raises recall from 1.5\% to 6.1\% ($+4.6$ [$+4.0$, $+5.1$]), with 2.4 times as many true names. It beats every selector over 50 chat samples. Paired against count and authors-to-title, it gains $+0.9$ [$+0.5$, $+1.3$] on all test papers, $+2.0$ [$+1.4$, $+2.5$] on known ones and $+4.8$ [$+3.1$, $+6.5$] on hard-known ones. It invents fewer names than the default answer (436 against 516 per 100 papers) but more than the threshold selector (113).
+
+The gain does not hinge on the three example papers. With three other sets drawn at random, the BibTeX answer reaches a recall of 5.6\%, 5.3\% and 5.5\% on the test papers, against 5.6\% for the original set asked again. Each set beats the chat prompt by 2.2 to 2.5 points and the best selector over chat samples by 0.6 to 0.9 points, with all 95\% intervals above zero. The examples mostly change how many names are invented (440 to 517 per 100 papers). Asked again, the original set gives the same recall, although 27\% of its answers differ word for word: greedy decoding is not exactly reproducible between runs.
+
+Figure~\ref{fig:formats} shows where the gain lies. Below 65 citations every method recalls at most 2.3\%, and the BibTeX answer does not differ from the selector in any bin. From 1,025 citations up it beats the selector in every bin, by $+4.7$ [$+2.0$, $+7.6$], $+5.6$ [$+0.7$, $+10.3$] and $+12.0$ [$+3.9$, $+19.9$] points; at 4097+ citations it recalls 51.6\% against 39.6\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/formats_by_bin.pdf}
+\caption{Recall ($1-\mathrm{HR}_2$) by citation bin on the 6,374 test papers: the default answer, count and authors-to-title over 50 chat samples (Table~\ref{tab:teamunit}), and one greedy answer to the BibTeX question after three examples. Bins hold 556--560 test papers up to 1024 citations, then 466, 229 and 84.}
+\label{fig:formats}
+\end{figure}
+
+In the best format, sampling and selection no longer raise recall. On the subset's test papers, the selector reaches 9.4\% from the BibTeX samples, against 9.3\% for the single greedy BibTeX answer ($+0.1$ [$-0.8$, $+0.9$]). That single answer beats the selector on chat samples by $+1.6$ [$+0.1$, $+3.2$], at a fiftieth of the sampling cost. In the BibTeX format, selection still removes three quarters of the invented names at the same recall. The BibTeX samples also cover more true authors than the chat samples (26.2\% against 24.7\% at 50 samples), with 28\% fewer tokens.
+
+One true name brings back much of the rest of the team. Started with the true first author, the listing's greedy continuation names 15.2\% of the co-authors, against 6.8\% without the cue; 50 cued samples name 31.0\%, against 20.0\%. Starting with the selector's top candidate does not help. When that candidate is wrong, as for 871 of 997 papers, the continuations name fewer of the true authors than unanchored samples do (7.3\% against 12.8\% at 50 samples).
+
+\begin{table}[t]
+\caption{Question formats on the 1,023-paper subset, test part (716 papers). Recall $=1-\mathrm{HR}_2$ (\%). Greedy: one answer, with true and invented names per 100 papers. Selected: count and authors-to-title over 50 samples of the same format, fitted and tuned on the subset's tune papers. Gain: selected minus greedy.}
+\label{tab:askformats}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Format & Greedy & True & Invented & Selected & Gain \\
+\midrule
+Chat (paper's prompt) & 5.7 & 22.9 & 507 & 7.7 & $+2.0$ \\
+Chat, 3 examples & 6.3 & 23.7 & 495 & 7.4 & $+1.2$ \\
+Listing, 3 examples & 8.1 & 24.3 & 313 & 8.5 & $+0.4$ \\
+BibTeX & 8.6 & 29.6 & 1,157 & -- & -- \\
+BibTeX, 3 examples & 9.3 & 35.6 & 428 & 9.4 & $+0.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Formats that agree are a free selector.}
+Different formats make different mistakes. Among the names in the five greedy answers of the test papers, a name given by one format is a true author 1.5\% of the time, and one given by four or five formats 47.4\% and 64.2\% of the time. Keeping the names that at least two formats agree on matches the recall of the BibTeX answer (5.5\% against 5.6\%, $-0.1$ [$-0.4$, $+0.3$]) with a third of its invented names (149 against 436 per 100 papers). From five greedy answers, this rule beats count and authors-to-title over 50 chat samples by $+0.8$ [$+0.5$, $+1.2$] points on all test papers and by $+3.0$ [$+1.7$, $+4.3$] on hard-known ones. Adding to the BibTeX answer the names that three or more formats agree on raises its recall by $+0.4$ [$+0.2$, $+0.5$].
+
+\paragraph{Asking for the first author first helps a little; the first name is the bottleneck.}
+Table~\ref{tab:firstauthor} compares the decomposition with the BibTeX answer. Continuing from the best of the three most frequent first names gains $+0.6$ [$+0.3$, $+0.8$] points on all test papers and $+2.2$ [$+1.2$, $+3.3$] on hard-known ones, with slightly fewer invented names (431 against 436 per 100 papers). The continuation itself works: from the true first author it names 17.1\% of the other authors on average, against 6.6\% in the BibTeX answer (42.3\% against 17.4\% on hard-known papers). What limits the method is the first name. The most frequent candidate is a true author for 9.1\% of test papers, and a true author is among the three most frequent for 14.0\%. Picking the best of the three continuations with the answer key would gain $+3.4$ points, more than five times what the selector gains.
+
+The formats' votes pick the first name better. Of the test papers with a true author among the three candidates, the top choice of count and authors-to-title is true for 68.9\%, and with the votes for 73.3\%. For ``Separability of mixed states: necessary and sufficient conditions'' (1996), the first-author samples favor A.~Peres (23 of 50) over M.~Horodecki (10), but four of the five formats name Horodecki and none names Peres; continued from Horodecki, the answer lists all three Horodeckis. Continuing from the votes' choice gains $+0.9$ [$+0.6$, $+1.2$] points over the BibTeX answer, and also appending the names that three or more formats agree on gains $+1.0$ [$+0.8$, $+1.3$]: 6.6\% against 5.6\%, with $+3.5$ [$+2.5$, $+4.6$] at 513 or more citations and nothing at 0--32. This rule, chosen on the tune split, is the best black-box method we have, and it more than doubles the recall of the default answer (3.1\%). Adding the probe's scores, which exist for the names among the chat candidates, to its selector changes recall by $+0.1$ [$-0.1$, $+0.2$] points.
+
+\begin{table}[t]
+\caption{First author first on the test split: recall ($1-\mathrm{HR}_2$, \%) of one greedy BibTeX answer, and the gain of continuing its author field from a chosen first name (95\% paired bootstrap in the text). A candidate's format vote counts the formats of Table~\ref{tab:askformats} whose greedy answer names it; the last method row also appends the names that three or more formats agree on. The oracle picks the best of the three continuations with the answer key and is a ceiling, not a method.}
+\label{tab:firstauthor}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & All & Known & Hard-known \\
+\midrule
+BibTeX answer (recall) & 5.6 & 6.1 & 13.9 \\
+From the most frequent first name & $+0.4$ & $+0.6$ & $+1.2$ \\
+From the best of the top three & $+0.6$ & $+0.8$ & $+2.2$ \\
+\quad chosen with the format votes & $+0.9$ & $+1.0$ & $+2.6$ \\
+\quad and agreed names appended & $+1.0$ & $+1.0$ & $+2.5$ \\
+\midrule
+Best of the three continuations (oracle) & $+3.4$ & $+4.3$ & $+8.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The hidden state marks which sampled names are true.}
+A linear probe on the hidden state separates true from false candidates better than the sample count (AUC 0.780 against 0.744, Table~\ref{tab:scores}). Of the papers with a true candidate, its top candidate is a true author for 50.4\%, against 43.3\% for the most frequent one. For ``Bidirectional recurrent neural networks'' (1997), S.~Amari comes up in 40 of the 50 samples and the true first author, M.~Schuster, in two, yet the probe ranks Schuster first. Added to count and authors-to-title, the probe raises the AUC by 0.042 [0.032, 0.051]. The signal is memory of the paper rather than of plausible names. The AUC grows from 0.585 after 8 layers to 0.780 after 48 and falls to 0.728 at the output, while with another paper's title the same probe stays between 0.508 and 0.590 at every depth, at chance after 48 layers (716 test papers of the subset). In the steering track's unit the gain is small, since a true author is among the ten candidates for only 20.4\% of test papers (7.2\% at 0--32 citations). Recall rises from 4.7\% to 5.2\% ($+0.5$ [$+0.3$, $+0.7$]) with 8\% fewer invented names, by $+0.9$ [$+0.6$, $+1.1$] on known papers and $+2.1$ [$+1.4$, $+2.9$] on hard-known ones, and not at 0--32 citations. Fifty chat samples selected with the probe thus still recall less than the single BibTeX answer (5.6\%).
+
+\paragraph{Citations predict recall better than a direct count of exposure.}
+The titles of 34.9\% of the papers never occur verbatim in OLMo-mix-1124, and occurrences correlate with citations (Spearman 0.68). Recall rises with occurrences, from 1.6\% for titles that never occur to 21.3\% for titles that occur 100 times or more (BibTeX answer). Yet citations predict better whether the answer names a true author: AUC 0.784 for citations against 0.725 for occurrences, and 0.784 for both together (cross-validated). Citations also predict better within each citation band, for recognition, and on Qwen3.8-27B (0.823 against 0.766). An exact title count in an open corpus is thus a noisier proxy for what the model saw than citations are, which supports reporting results by citation bin.
+
+\paragraph{Newer instruction-tuned models show the same patterns at lower recall.}
+In bf16, Qwen3.8-27B and Gemma~4 recall about half as much as Qwen3-32B with the chat prompt: 1.8\% and 1.6\% against 3.1\% (test papers). The BibTeX question helps Qwen3.8-27B in the same pattern, to 2.9\% ($+1.2$ [$+0.8$, $+1.5$] points): not at 0--32 citations ($-0.1$ [$-0.2$, $+0.1$]) and most at 513 or more ($+4.9$ [$+3.7$, $+6.3$]). On this model it also nearly triples the invented names (193 to 564 per 100 papers). Qwen3.8-27B passes the L1 test for nearly as many papers as Qwen3-32B (0.673 against 0.695), Gemma~4 for fewer (0.540), and both pass less often from the options alone (title hidden: 0.172 and 0.196 against 0.238, all 1,023 subset papers). Both state less of what they hold: of the papers each model knows, the chat answer names no true author for 93\%, against 88\% for Qwen3-32B. Part of this is how they answer. Qwen3.8-27B's chat answers name 1.9 people on average (Qwen3-32B: 4.5) and 11\% are empty. Over half of Gemma~4's chat answers run to the length limit under greedy decoding, and 29\% are runs of initials (``S. S. S. \ldots''). The 4-bit weights cost Qwen3.8-27B a third of its recall ($-0.6$ [$-0.7$, $-0.4$] points in the chat answer, $-0.9$ [$-1.1$, $-0.6$] in the BibTeX answer), while 8-bit weights cost Qwen3-32B almost nothing.
+
+\paragraph{The BibTeX gain needs raw text.}
+Asked for the BibTeX entry inside the chat, both models mostly fill in a placeholder instead of names. Gemma~4 writes ``Author, Name'' or ``Unknown'' for 90\% of the test papers (70\% at 513 or more citations), and Qwen3-32B writes ``???'', ``Author, Firstname and Author, Secondname'' or nothing for 66\%; with the chat prompt, under 1\% of the answers look like this. Gemma~4's recall rises from 1.6\% to 2.1\% ($+0.5$ [$+0.3$, $+0.8$] points), from fewer wrong names rather than more true ones (4.6 against 5.1 true names per 100 papers). On Qwen3-32B the chat version keeps a quarter of the raw prompt's gain: 3.8\% against 5.6\% for the raw prompt and 3.1\% for the chat prompt, below the best selector over 50 chat samples (4.7\%). The gain thus comes from continuing raw text, as in a bibliography file, which the instruction-tuned Gemma~4 does not do. On the chat version the two model families behave alike ($+0.5$ and $+0.6$ points over their chat answers, most at 513 or more citations).
+
+\paragraph{Gemma~4's pretrained checkpoint recalls the most.}
+Asked the raw BibTeX question, Gemma~4's pretrained checkpoint reaches a recall of 10.4\% on the test papers, against 1.6\% for the instruction-tuned model's chat answer ($+8.9$ [$+8.3$, $+9.5$] points) and 5.6\% for Qwen3-32B's BibTeX answer ($+4.8$ [$+4.2$, $+5.4$]), the highest of any single answer we measured. The gain grows with citations, from $+0.6$ [$+0.4$, $+0.8$] points at 0--32 to $+32.1$ [$+29.9$, $+34.3$] at 513 or more, where the checkpoint recalls 37.8\%. It names nine times as many true authors as the chat answer (45.9 against 5.1 per 100 papers) and somewhat more wrong ones (450 against 359). Its answers are author lists, with placeholders in 0.1\% of them. For ``Printing proteins as microarrays for high-throughput function determination'' (2000), the instruction-tuned model answers ``Klaus-Peter Heider; Stefan S. S. S. \ldots'' in the chat and ``Author, Name'' in the chat version of the BibTeX question, while the pretrained checkpoint names both authors, G.~MacBeath and S.~L.~Schreiber. With the invented title it keeps 42\% of its true names (19.2 against 45.9 per 100 papers), close to Qwen3-32B's 43\%, and a paraphrase costs it none (46.2 against 46.3). The two checkpoints differ in the question and in the instruction tuning. To see how much of the gap is the BibTeX form, the pretrained checkpoint also answered two other raw questions. As a publication listing it recalls 4.3\%, no more than Qwen3-32B's listing (4.2\%; $+0.1$ [$-0.3$, $+0.5$] points), and as a BibTeX entry without examples 9.0\%, with no placeholders (Qwen3-32B writes \texttt{<NAME>} in 54\% of these answers). On this one checkpoint, the BibTeX entry instead of the listing adds $+6.1$ [$+5.5$, $+6.7$] of the 8.8 points between the chat answer and the BibTeX answer ($+22.5$ [$+20.3$, $+24.9$] at 513 or more citations), against $+1.4$ [$+1.0$, $+1.8$] on Qwen3-32B. For the 2000 paper on subjective social status, the listing names four other people, while both BibTeX answers name all four authors (Adler, Epel, Castellazzo and Ickovics). Most of the gap thus comes from the BibTeX form, not from a pretrained checkpoint continuing raw text in general. The memory lies in the pretrained weights, the chat answer of an instruction-tuned model can state a small part of it, here a ninth of the true names, and which written form a question takes decides how much of it comes out.
+
+\paragraph{An invented title keeps most recognition but few names.}
+With the invented title, Qwen3-32B still names true authors, at about 43\% of the rate for the real title: 9.5 against 22.1 per 100 test papers in the BibTeX answer (recall 2.1\% against 5.5\%, $-3.4$ [$-3.9$, $-3.0$] points) and 5.7 against 13.1 in the chat answer. Of the 444 test papers with 513 or more citations whose BibTeX answer names a true author for the real title, 141 still name one for the invented title. For ``General theory of natural equivalences'' (1945) and the invented ``A categorical approach to functorial transformations'', for example, the model names Samuel Eilenberg and Saunders Mac Lane both times; for TreeDyn (2006) it names four of the five authors with the real title and none with the invented one. Recognition hardly needs the paper's own title. On the subset's 716 test papers, 0.642 are known with the invented title against 0.728 with the real one ($-8.5$ [$-11.5$, $-5.7$] points), and 0.225 with the title hidden. A paraphrase costs about 14\% of the true names in the BibTeX answer and 17\% in the chat answer (1,436 test papers with a paraphrase), most of them at 513 or more citations. The newer models behave alike in bf16. With the invented title, Qwen3.8-27B names half as many true authors in the BibTeX answer (6.4 against 12.7 per 100) and Gemma~4 46\% as many in the chat answer (2.3 against 5.1) and 16\% as many in the chat version of the BibTeX question (0.7 against 4.6), while their recognition falls by only 9.4 and 10.8 points (to 0.579 and 0.432, all test papers). On all three models, then, L1 recognition mostly reflects knowing who works on a topic, while the paper's own title brings at least half of the true names.
+
+\subsection{Forced Starts and Model Picks}
+\label{sec:fsp-results}
+The samples hold far more than one answer. With 100 samples at temperature 1.0, the best sample per paper, chosen with the answer key, reaches a recall of 13.2\% against 3.0\% for the greedy answer: 31.5\% against 10.6\% at 513 or more citations, and 5.0\% against 0.4\% at 0--32. Temperatures 0.7 and 1.0 hold the most (13.0\% and 13.2\%; 11.3\% at 1.3 and 7.7\% at 1.6). The model's own pick keeps little of this. Picking one of the 20 most likely lists raises recall by $+1.25$ points at temperature 0.7 and $+1.43$ at 1.0, with coverage up by $+1.87$ and $+1.96$ and fewer made-up names (3.44 and 3.42 per paper instead of 4.45); at 1.3 the gain is $+0.97$, and at 1.6 it is gone ($+0.07$). Forced starts behave alike (Table~\ref{tab:fsp}). On Qwen3-32B the best of 32 answers reaches 11.32\% ($+8.26$ points), but the model's pick reaches 4.09\% with 8 starts and 3.83\% with 32, against 3.06\% for the greedy answer. Gen-select and forced starts find the same number of extra true authors ($+0.06$ per paper); gen-select scores higher because the list it picks is shorter (3.6 against 4.7 names). Picking single names instead of lists finds more true authors but far more made-up names: coverage rises from 4.5\% to 9.0\%, while recall moves only from 3.1\% to 3.4\%. On the 214 papers that the model already answered well, picking lowers recall from 82\% to 61\%. Everywhere the gain sits in highly cited papers, and cold papers barely move. PopQA shows the same split: with 32 forced starts, 42.9\% of questions have the right answer among the candidates, almost twice the greedy answer's 22.1\%, but the model's pick reaches 21.2\% ($-0.9$ points, $-1.4$ to $-0.5$).
+
+\begin{table}[t]
+\caption{Force start then pick: recall ($1-\mathrm{HR}_2$, \%) on all 9,108 papers. Best of $k$ is chosen with the answer key, an upper bound rather than a method; picked is the model's own choice among its $k$ answers. A dash marks a run not finished in time.}
+\label{tab:fsp}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Best of $k$} & \multicolumn{3}{c}{Picked among $k$} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Model & Greedy & 8 & 16 & 32 & 8 & 16 & 32 \\
+\midrule
+Qwen2.5-72B & 4.98 & 9.94 & 11.83 & 13.85 & 5.92 & 5.77 & 5.47 \\
+Qwen3-32B & 3.06 & 7.54 & 9.32 & 11.32 & 4.09 & -- & 3.83 \\
+OLMo-3.1-32B & 0.97 & 3.70 & 5.04 & 6.70 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{What the recognition test can and cannot show.}
+A paper's label depends heavily on the distractors. 6,179 papers are known against other papers' teams, 3,070 when one co-author is swapped for a real collaborator, and 1,568 at every level. On all three models, an invented title on the same topic keeps most L1 recognition, so passing L1 mostly shows that the model knows who works on a topic. For the shared labels we therefore propose three practices:
+\begin{itemize}
+\item report the AUC alongside the count rule;
+\item read every label against the title-swapped control;
+\item treat papers that stay known at the hard levels and pass the catch trials as the cleanest cases of knowledge that is held but not recalled.
+\end{itemize}
+
+\paragraph{Generate-then-select as the black-box bar.}
+Sampling exposes much of what the model holds. On known papers, the samples add almost six times as many true authors as the default answer names (64.5 against 11.4 per 100 papers, net of the topic baseline). Counting how often a name recurs recovers part of this at the cost of one thinking-mode answer, and scoring in the authors-to-title direction adds to counting. The question itself belongs to the bar. Asked as a BibTeX entry after three examples, a single default answer recovers more than sampling and selection do with the chat prompt: recall on known test papers rises from 1.5\% to 6.1\%, against 4.1\% for count and authors-to-title over 50 samples, and the gain holds with each of four sets of examples, as long as the model continues the entry as raw text (on Gemma~4, the pretrained checkpoint reaches 10.4\% against 1.6\% for the instruction-tuned model's chat answer). Two cheap additions raise the bar further. Five greedy answers in different formats, kept where they agree, already beat selection over 50 chat samples, and asking for the first author first adds to the BibTeX answer on well-known papers. Combined, with the formats' votes choosing the first name, they reach a recall of 6.6\% on the test papers in the steering track's unit, against 5.6\% for the BibTeX answer and 3.1\% for the default answer. A method that uses model internals should beat these numbers at equal compute on the same papers, starting from the best question as well as the paper's. The decomposition's ceiling also shows where an internal signal could help most: in choosing the first name, where the right choice among three candidates would be worth more than five times what the selector gains. Our probe shows that such a signal exists: read after 48 of 64 layers, the hidden state ranks the model's own candidates better than counting does, and the ranking is specific to the paper. Over chat samples it adds $+0.5$ points to the selector but stays below the BibTeX answer. For the first name, the formats' votes already carry what its scores add, although those scores were read after the chat prompt, not the BibTeX one.
+
+\paragraph{The three families side by side (RQ3).}
+Table~\ref{tab:methods} puts the methods side by side on Qwen3-32B, each against its own baseline on its own papers. The tracks have not yet moved to one shared split, so the rows compare effects, not absolute levels. Steering with a fixed vector adds no true authors on held-out papers. Letting the model pick among its own answers adds about one point of recall, whether the answers are sampled or forced, and a selection rule over 50 samples adds 1.6 points. Asking for a BibTeX entry adds 2.5 points with one greedy answer, and the best combination 3.5. The lens readout suggests why. By layer 50 the paper's information has reached the answer position, so a vector added at layer 24, where only 7\% of it has arrived, has little to act on, and a push after layer 50 only lowers the true names. What fails is the first token of the name: the true first author waits at a median rank of 9 to 13, and one initial in the prompt raises the full name eightfold. What the model is asked to write, and which first token it starts from, therefore matter more than a push on its hidden state: the BibTeX question gains the most, and forced starts put far more true authors among the candidates, although the model's own pick keeps little of them. Both internal readouts find a paper-specific signal that is real but small next to topic knowledge: about a quarter of the lens boost, and a probe that ranks candidates better than counting only with the paper's own title. Every method gains mostly on highly cited papers and leaves papers with 0--32 citations nearly unchanged, so for most of the long tail the authors are either not stored or out of reach of these methods.
+
+\begin{table}[t]
+\caption{The methods side by side on Qwen3-32B: change in recall ($1-\mathrm{HR}_2$) and coverage, in points, against each method's own baseline on its own papers, and made-up names per paper before and after. Steering is compared with the answer without the vector, the model's own pick with the greedy answer, and generate-then-select with the default answer; gen-select picks among 100 samples at temperature 1.0, and count with authors to title selects from 50 samples. The splits differ, so the rows compare effects, not levels. A dash marks a number not reported.}
+\label{tab:methods}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Recall & Coverage & Made-up per paper \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Steering, 3,829 test papers}} \\
+CAA, layer 24 & $+0.14$ & $+0.18$ & 4.77 $\to$ 4.71 \\
+BiPO, layer 24 & $+0.24$ & $-0.23$ & 4.81 $\to$ 3.37 \\
+\multicolumn{4}{@{}l}{\emph{The model's own pick, all 9,108 papers}} \\
+Gen-select & $+1.43$ & $+1.96$ & 4.45 $\to$ 3.42 \\
+Force start then pick, 8 starts & $+1.02$ & $+1.49$ & 4.45 $\to$ 4.47 \\
+\multicolumn{4}{@{}l}{\emph{Generate-then-select, 6,374 test papers}} \\
+Count + authors to title & $+1.6$ & -- & 5.16 $\to$ 1.13 \\
+BibTeX question, 1 answer & $+2.5$ & -- & 5.16 $\to$ 4.36 \\
+Best combination & $+3.5$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item Most results are for one model and one task. The two newer models repeat the default answers, the recognition test and the invented titles, and Qwen3.8-27B also the BibTeX question, but not sampling and selection or the probe; of the other formats, only Gemma~4's pretrained checkpoint answered two, the listing and BibTeX without examples. The instruction-tuned Gemma~4 does not continue raw BibTeX text, so on Gemma~4 the BibTeX question was asked of its pretrained checkpoint, which compares two checkpoints rather than two questions on one. The listing and the BibTeX entry without examples on that checkpoint show that most of the gap is the BibTeX form, but the rest still mixes the checkpoint with the question; the chat version of the question was tried in one wording.
+\item Our labels are rebuilt with the team's rules on our own runs and differ from the team's first-test labels, so the comparison with the other tracks needs the shared split.
+\item We score full author lists rather than the first author alone.
+\item Samples and selection in the other question formats were compared on the 1,023-paper subset only. That subset over-weights well-cited papers, where the formats' gains lie. The formats' default answers were run on all papers.
+\item The topic-matched baseline cannot fully separate memory of a paper from knowing who works on its topic. The test with invented titles ran on Qwen3-32B with 8-bit weights, and its recognition part at L1 only, so whether the hard-known label survives an invented title is not tested.
+\item The exposure counts are exact title matches in one open corpus, which miss reformatted titles and are not Qwen's training data.
+\item Semantic Scholar supplies three real collaborators for 76\% of papers. The rest use random names of the field, which may explain the slightly raised controls of L4.
+\item The steering, lens and forced-start results come from the team's own runs on their own splits, and the lens results from subsets of 566 to 4,104 papers. ITI and the random and label-shuffled controls were not run, and some forced-start and PopQA runs were not finished (Table~\ref{tab:fsp}), so the comparison in Table~\ref{tab:methods} is across splits.
+\end{itemize}
+
+\section{Conclusion}
+Much of what a multiple-choice test counts as knowledge of a paper is knowledge of its field, in the model's answers and in its hidden states alike, but a small memory of the paper itself remains. A fixed steering vector does not turn that memory into names. Letting the model pick among its own samples or forced starts recovers about one point of recall, far below what the candidates hold. The largest gains come from changing what the model is asked to write: one BibTeX answer beats selection among 50 samples, and a pretrained checkpoint asked this way reaches 10.4\%. The lens readout places the bottleneck at the first token of the name, which points to decoding methods that act on the first token, rather than on the hidden state, as the next step. On papers cited at most 32 times none of these methods helps, which is consistent with their authors not being stored at all.
+
+\section{Timeline and Updated Plan}
+\label{sec:timeline}
+Figure~\ref{fig:gantt} shows where the generate-then-select track stands on 12/14 against its proposal schedule.
+The steering, lens and forced-start tracks report their results in Sections~\ref{sec:steer-results}, \ref{sec:lens-results} and~\ref{sec:fsp-results}; the runs they still have open are listed at the end of this section.
+
+\begin{itemize}
+\item \emph{Pilot and Stage~A (the harder recognition test)}: done. Stage~A grew beyond the plan to cover every ladder level, the catch trials and all three formats.
+\item \emph{Stage~B (the failure split)}: done, ahead of Update~2, for which it was planned.
+\item \emph{Stage~C, selection}: done. It covers selection rules, P(True), joint multiple choice, likelihood scores and features of the samples, against the default answer, thinking mode and self-consistency at matched compute, and in the steering track's unit (Table~\ref{tab:teamunit}).
+\item \emph{Stage~C, question formats}: done, with samples and the one-name starts on the subset (Table~\ref{tab:askformats}) and with the default answers on all papers (Figure~\ref{fig:formats}).
+\end{itemize}
+
+The question formats changed the plan on 11/18: one BibTeX answer beats every selector over chat samples, so the work since then starts from the BibTeX question.
+\begin{itemize}
+\item \emph{Generation strategies in the BibTeX format}: decomposed generation (first author first) and agreement across formats are done. Exclusion prompting, and samples with selection in the BibTeX format on all papers, were not run; the time went to the checks below.
+\item \emph{Deeper checks}: the budget curve of the failure split, the exposure counts and the newer model with 4-bit weights are done, and so is the invented-title test, on the newer model (a 24\,GB GPU on 11/25) and on Qwen3-32B with 8-bit weights (a 40\,GB GPU on 11/27, the first large GPU since the evening of 11/23). The linear probe on the hidden state, which asks whether the model's internal state marks which of its sampled names are true, is done too (a 40\,GB GPU on 12/6). Two earlier runs lost their session when the laptop running the client went into standby, after a quarter of the records on 11/27 and at 97.5\% on 12/3. On 12/6 Qwen3.8-27B and Gemma~4 ran these measurements in bf16 on a 96\,GB GPU, and the BibTeX question was asked again with three other sets of example papers and inside the chat; on 12/7 Gemma~4's pretrained checkpoint answered it, and the listing and the BibTeX entry without examples.
+\item \emph{The team comparison} (once the shared split is available). We will rerun the selection rules, the BibTeX question and the baselines on the team's shared test split. We will report recall and true authors named per 100 known papers by citation bin, next to steering and the lens readout.
+\end{itemize}
+
+The other tracks still have these runs open: force start then pick on Qwen3-32B (picking a list with 16 starts, and picking names with 8, 16 and 32 starts) and its pick step on OLMo-3.1-32B; on PopQA, forced starts with 8 and 16 starts, and gen-select at temperatures 1.3 and 1.6 with the pick; and all methods side by side on one split. The final report, poster, video and talk were delivered in the week of 12/14.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{ganttchart}[
+  hgrid, vgrid,
+  x unit=1.2cm, y unit title=0.55cm, y unit chart=0.55cm,
+  title/.append style={fill=black!6, draw=black!25},
+  title label font=\footnotesize\bfseries,
+  bar/.append style={fill=coral, draw=none},
+  bar incomplete/.append style={fill=coral!22, draw=none},
+  bar height=0.5, bar top shift=0.25,
+  bar label font=\footnotesize,
+  progress label node/.append style={font=\scriptsize},
+  group/.append style={fill=black!70, draw=none},
+  group height=0.22, group top shift=0.39,
+  group label font=\footnotesize\bfseries,
+  today=10, today offset=1, today label={today (12/14)},
+  today rule/.style={draw=black!70, thick}, today label font=\scriptsize\bfseries,
+]{1}{11}
+\gantttitle{10/5}{1}\gantttitle{10/12}{1}\gantttitle{10/19}{1}\gantttitle{10/26}{1}\gantttitle{11/2}{1}\gantttitle{11/9}{1}\gantttitle{11/16}{1}\gantttitle{11/23}{1}\gantttitle{11/30}{1}\gantttitle{12/7}{1}\gantttitle{12/14}{1} \\
+\gantttitle[title label font=\scriptsize\itshape]{Proposal}{1}%
+\gantttitle{}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Intro/RW}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Update 1}{1}%
+\gantttitle{}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Update 2}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Update 3}{1}%
+\gantttitle{}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Draft}{1}%
+\gantttitle{}{1}%
+\gantttitle[title label font=\scriptsize\itshape]{Final talk}{1} \\
+\ganttgroup{Minyan Xu (generate-then-select)}{1}{11} \\
+\ganttbar[progress=100]{Pilot: sample many answers, check coverage}{1}{3} \\
+\ganttbar[progress=100]{Stage A: harder recognition test with controls}{2}{4} \\
+\ganttbar[progress=100]{Stage B: split failures (never generated vs.\ not chosen)}{4}{6} \\
+\ganttbar[progress=100]{Stage C: selection vs.\ baselines at equal cost}{4}{7} \\
+\ganttbar[progress=100]{Stage C: question formats (subset, then all papers)}{7}{7} \\
+\ganttbar[progress=100]{Stage C: first author first, agreement across formats}{7}{8} \\
+\ganttbar[progress=100]{Deeper checks: budget curve, exposure, newer models}{8}{9} \\
+% pgfgantt shifts a partial progress fill by (today offset - 1) slots; with today offset 1 the shift is zero, so the
+% values below are the real progress (with offsets below 1 they had to be raised).
+\ganttbar[progress=100]{Deeper checks: invented titles, hidden-state probe}{8}{9} \\
+\ganttbar[progress=25, progress label text={25\% complete}]{Results into the team's head-to-head comparison}{7}{9} \\
+\ganttbar[progress=100, progress label text={}]{Final report, poster, video, presentation}{9}{11}
+% [Hana Feng / Zhiqi Zhang: add \ganttgroup and \ganttbar rows for your tracks here.]
+\end{ganttchart}%
+}
+\caption{Timeline of the generate-then-select track (weeks of each Monday class; second row: course deliverables). Filled bars show progress as of 12/14; light bars are remaining work. Stage~B finished early. Stage~C started in the week of 10/26 and was split on 11/18, when the question formats moved the remaining generation work to the BibTeX question. The deeper checks started on 11/23 and are done; the probe, cut off on 11/27 and 12/3 when the client's laptop went into standby, completed on 12/6, as did the newer models in bf16. The team comparison has our results in the steering track's unit, on our split.}
+\label{fig:gantt}
+\end{figure*}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

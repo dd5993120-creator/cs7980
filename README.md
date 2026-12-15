@@ -15,15 +15,21 @@ tuned on 30% of them, and results are on the other 6,374 papers. Recall is the t
 
 ## Final deliverables
 
-- **Report:** [docs/paper/Enhancing_Memory_of_LLMs_2026-12-07b.pdf](docs/paper/Enhancing_Memory_of_LLMs_2026-12-07b.pdf),
-  the team paper with this track's sections (the other tracks' sections are placeholders in this copy). The LaTeX
-  source is `docs/paper/sigconf.tex`.
+- **Report:** [docs/paper/Enhancing_Memory_of_LLMs_final.pdf](docs/paper/Enhancing_Memory_of_LLMs_final.pdf), the
+  team's final report (17 pages), from `docs/paper/final_report.tex`. Its steering, lens-readout and forced-start
+  sections summarize the other tracks' results as the team presented them on 12/14. `docs/paper/sigconf.tex` is the
+  shared team paper with this track's sections only.
 - **Poster:** [docs/poster/poster.pdf](docs/poster/poster.pdf) (48 × 36 in), with a one-minute pitch in
   [docs/poster/pitch.md](docs/poster/pitch.md).
-- **Final talk (2026-12-14):** [docs/slides/Generate_then_Select_Update5.pdf](docs/slides/Generate_then_Select_Update5.pdf),
-  with its script in [docs/slides/Generate_then_Select_Update5_script.md](docs/slides/Generate_then_Select_Update5_script.md).
+- **Final talk (2026-12-14):** the team presented one deck. This track's two added slides (fake titles, asking
+  differently) are [docs/slides/Team_final_Minyan_slides.pdf](docs/slides/Team_final_Minyan_slides.pdf), with their
+  script in [docs/slides/Team_final_Minyan_script.md](docs/slides/Team_final_Minyan_script.md). The track's own
+  9-slide talk is [docs/slides/Generate_then_Select_Update5.pdf](docs/slides/Generate_then_Select_Update5.pdf), with
+  its script in [docs/slides/Generate_then_Select_Update5_script.md](docs/slides/Generate_then_Select_Update5_script.md).
 - **Video (3:33):** [docs/video/Generate_then_Select_video.mp4](docs/video/Generate_then_Select_video.mp4), with its
-  script in [docs/video/Generate_then_Select_video_script.md](docs/video/Generate_then_Select_video_script.md).
+  script in [docs/video/Generate_then_Select_video_script.md](docs/video/Generate_then_Select_video_script.md). A
+  2:22 cut from the same takes (scenes 1, 4, 5, 6 and 8) is
+  [docs/video/Generate_then_Select_video_short.mp4](docs/video/Generate_then_Select_video_short.mp4).
 - **All results:** [RESULTS.md](RESULTS.md), sections 1 to 10.
 
 ## What the track found
@@ -69,8 +75,10 @@ tuned on 30% of them, and results are on the other 6,374 papers. Recall is the t
   (in session 5 driven by `tools/s5_pipeline.sh`). All their outputs are in `data/outputs/`, so the analysis
   scripts run on a CPU. They rebuild the cache `data/outputs/g4_bf16/analysis/pools.pkl` (173 MB), which is not in
   the repository.
-- Paper: `tectonic -X compile sigconf.tex --outdir build` in `docs/paper/`.
-- Slides: `npm install` in `tools/slides/`, then `node tools/slides/build_update5.js` (pptxgenjs).
+- Paper: `tectonic -X compile final_report.tex --outdir build` in `docs/paper/` (`sigconf.tex` builds the same way).
+- Slides: `npm install` in `tools/slides/`, then `node tools/slides/build_update5.js` (pptxgenjs);
+  `node tools/slides/build_team_final.js` builds the two slides for the team deck.
 - Poster: `python tools/poster/build_poster.py` (matplotlib draws the charts; Microsoft Edge prints the HTML to PDF).
 - Video: `python tools/video/build_video.py --audio docs/video/audio` (pymupdf, Pillow, numpy and imageio-ffmpeg;
-  faster-whisper, if installed, times the captions).
+  faster-whisper, if installed, times the captions). Add
+  `--scenes 1,4,5,6,8 --out docs/video/Generate_then_Select_video_short.mp4` for the 2:22 cut.

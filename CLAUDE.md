@@ -92,6 +92,13 @@ The claude.ai history behind this project is in docs/chat/ (part 1 verbatim, par
     rebuilds one figure only.
   - references.bib is complete (2026-11-18): the 27 teammates' entries it lacked were rebuilt and checked against
     arXiv and the venue pages. yang2026rl's identity is inferred from the citing sentence; ask the teammate.
+  - docs/paper/final_report.tex (2026-12-14) is the course hand-in, built to docs/paper/Enhancing_Memory_of_LLMs_final.pdf
+    (17 pages). The user asked for it because the team's Overleaf would not be ready by the deadline. It is a copy of
+    sigconf.tex. The abstract, the contributions, a conclusion and the comparison of the three families (Table
+    tab:methods) are new. The steering, J-Lens and forced-start/PopQA sections are written from the teammates' 12/14
+    final-talk slides (Downloads\Capstone-ELM-Update 3 (1).pdf), and figures/team_*.jpg are cut from those slides. Slide
+    cells marked "running" are dashes; ITI and the random/label-shuffled controls are stated as not run. sigconf.tex is
+    unchanged. Edit final_report.tex directly; the script that first generated it is not kept.
   - Compile locally: `C:\Users\asc\tools\tectonic\tectonic.exe -X compile sigconf.tex --outdir build` in docs/paper.
     The version prepared for Deliverable 5 (current report PDF) is docs/paper/Enhancing_Memory_of_LLMs_2026-11-18.pdf
     (11 pages; adds question formats, Figure fig:formats, a related-work paragraph on question format, the 11/18

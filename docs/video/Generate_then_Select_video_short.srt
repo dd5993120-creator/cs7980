@@ -1,0 +1,104 @@
+1
+00:00:01,890 --> 00:00:07,890
+This is my part of our capstone, Enhancing Memory of LLMs.
+
+2
+00:00:07,890 --> 00:00:16,900
+If you ask a language model who wrote a famous paper, it often invents names.
+
+3
+00:00:16,900 --> 00:00:27,020
+If we ask about "Bidirectional Recurrent Neural Networks",
+from 1997, Qwen3 will give you a false answer.
+
+4
+00:00:27,020 --> 00:00:31,272
+The real authors are Mike Schuster and Kuldip Paliwal.
+
+5
+00:00:31,772 --> 00:00:36,322
+The surprise is that how we ask matters more than how we select.
+
+6
+00:00:36,322 --> 00:00:45,822
+Selecting from fifty samples lifts recall from 3.1 to 4.7 percent
+and cuts the invented names by more than three quarters.
+
+7
+00:00:45,822 --> 00:00:49,142
+But one BibTeX answer reaches 5.6.
+
+8
+00:00:49,142 --> 00:00:57,202
+Combining cheap signals, such as votes across the five question forms we tried, reaches 6.6.
+
+9
+00:00:57,202 --> 00:01:00,332
+This is more than twice the chat answer.
+
+10
+00:01:00,832 --> 00:01:03,192
+On Gemma 4, the gap is bigger.
+
+11
+00:01:03,192 --> 00:01:07,032
+Its chat version recalls 1.6 percent.
+
+12
+00:01:07,032 --> 00:01:17,872
+Its base version, before chat tuning, gives one BibTeX answer
+with about 10.4 percent, our best single answer.
+
+13
+00:01:17,872 --> 00:01:24,192
+For this paper, the chat version invents names, and the base version writes all four authors.
+
+14
+00:01:24,192 --> 00:01:31,322
+A plain publication list gives the same base model only 4.3 percent.
+
+15
+00:01:31,322 --> 00:01:34,685
+So most of the gain comes from the BibTeX form.
+
+16
+00:01:35,185 --> 00:01:37,585
+But what does "knowing" a paper mean?
+
+17
+00:01:37,585 --> 00:01:40,815
+We gave every paper a fake title on the same topic.
+
+18
+00:01:40,815 --> 00:01:50,605
+In multiple choice, Qwen3 still picks the true list
+for 64 percent of papers, against 73 percent for the real title.
+
+19
+00:01:50,605 --> 00:01:55,015
+Yet it names true authors less than half as often.
+
+20
+00:01:55,015 --> 00:01:58,756
+So multiple-choice knowing is mostly knowing the field.
+
+21
+00:01:59,256 --> 00:02:00,576
+Three takeaways.
+
+22
+00:02:00,576 --> 00:02:08,036
+Chat answers understate what the model remembers,
+so compare every method with one BibTeX answer.
+
+23
+00:02:08,036 --> 00:02:12,506
+Multiple-choice knowing is mostly knowing the topic.
+
+24
+00:02:12,506 --> 00:02:17,216
+And the hard part is generating true names, not choosing among them.
+
+25
+00:02:17,216 --> 00:02:18,847
+Thank you for watching.

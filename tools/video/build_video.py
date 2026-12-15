@@ -15,6 +15,9 @@ after "**Narration:**"), so edit the script and rebuild. The shots are crops of 
          small.en model, offline, only if both are already on this machine), or else at the pauses that fit the
          sentences' lengths best. The captions are the script's text, so the script should say what the takes say.
   --out FILE writes the video (and its .srt) somewhere else, e.g. for a test; --no-whisper times by pauses only.
+  --scenes 1,4,5,6,8 --out FILE makes a shorter cut from the same takes: only those scenes, in that order.
+         docs/video/Generate_then_Select_video_short.mp4 (2:22) is that cut. Scene 6 stays in it because the
+         takeaways in scene 8 cite it.
 """
 import argparse
 import difflib
@@ -510,13 +513,21 @@ def main():
     ap.add_argument("--out", help="the .mp4 to write (default: docs/video/Generate_then_Select_video.mp4 with "
                                   "--audio, docs/video/preview_silent.mp4 without)")
     ap.add_argument("--no-whisper", action="store_true", help="time the captions by pauses only")
+    ap.add_argument("--scenes", help="a shorter cut: the scenes to keep, e.g. 1,4,5,6,8 (must start with 1; needs --out)")
     args = ap.parse_args()
     scenes = read_scenes()
+    if args.scenes:
+        keep = [int(k) for k in args.scenes.split(",")]
+        if keep[0] != 1 or keep != sorted(set(keep)) or not set(keep) <= {sc["num"] for sc in scenes}:
+            raise SystemExit("--scenes: scene numbers in order, starting with 1 (the title card)")
+        if not args.out:
+            raise SystemExit("--scenes needs --out, so that a shorter cut never replaces the full video")
+        scenes = [sc for sc in scenes if sc["num"] in keep]
     if args.stills:
         Path(args.stills).mkdir(parents=True, exist_ok=True)
     pauses = words = None
     if args.audio:
-        takes = find_takes(args.audio)
+        takes = {k: p for k, p in find_takes(args.audio).items() if k in {sc["num"] for sc in scenes}}
         pcm = {k: load_take(p) for k, p in takes.items()}
         durations = {k: len(v) / RATE for k, v in pcm.items()}
         pauses = {k: pauses_of(v) for k, v in pcm.items()}
